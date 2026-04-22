@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>CompTech Solutions | Water Systems</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600;700&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,300&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --navy:   #0a1f3c;
+  --navy2:  #0d2a50;
+  --blue:   #1565c0;
+  --blue2:  #1976d2;
+  --blue3:  #42a5f5;
+  --blight: #e3f2fd;
+  --bpale:  #bbdefb;
+  --white:  #ffffff;
+  --off:    #f5f9ff;
+  --g1:     #607d8b;
+  --g2:     #90a4ae;
+  --gbg:    #eceff1;
+  --green:  #00c853;
+  --amber:  #ffab00;
+  --red:    #ff1744;
+  --sw:     290px;   /* sidebar width */
+  --mono:   'IBM Plex Mono', monospace;
+  --sans:   'DM Sans', sans-serif;
+}
+html,body{width:100%;height:100%;overflow:hidden;font-family:var(--sans);background:#000}
+
+/* ── Root: sidebar | map ───────────────────────────────────────── */
+#app{display:flex;width:100vw;height:100vh;overflow:hidden}
+
+/* ── Sidebar ───────────────────────────────────────────────────── */
+#sb{
+  width:var(--sw);min-width:var(--sw);height:100vh;
+  background:var(--navy);
+  display:flex;flex-direction:column;
+  overflow:hidden;
+  box-shadow:3px 0 20px rgba(0,0,0,0.5);
+  z-index:2;
+}
+#sb-scroll{
+  flex:1;overflow-y:auto;overflow-x:hidden;padding-bottom:16px;
+}
+#sb-scroll::-webkit-scrollbar{width:3px}
+#sb-scroll::-webkit-scrollbar-thumb{background:rgba(187,222,251,0.15);border-radius:2px}
+
+/* ── Map pane ──────────────────────────────────────────────────── */
+#mp{flex:1;height:100vh;position:relative;overflow:hidden}
+/* iframe fills map pane 100% — NO shifting, NO cropping */
+#gee-frame{
+  position:absolute;inset:0;
+  width:100%;height:100%;
+  border:none;
+}
+
+/* ── Brand header ──────────────────────────────────────────────── */
+#brand{
+  padding:14px 14px 12px;
+  background:linear-gradient(150deg,#0d2a50,#0a1f3c);
+  border-bottom:1px solid rgba(187,222,251,0.1);
+  flex-shrink:0;
+}
+.brand-row{display:flex;align-items:center;gap:10px;margin-bottom:7px}
+.drop{
+  width:32px;height:32px;flex-shrink:0;
+  background:linear-gradient(135deg,var(--blue3),var(--blue));
+  border-radius:50% 50% 50% 0;transform:rotate(-45deg);
+  box-shadow:0 0 14px rgba(66,165,245,0.4);
+}
+.brand-name{font-family:var(--mono);font-weight:700;font-size:10px;
+  color:var(--white);letter-spacing:.1em;text-transform:uppercase;line-height:1.2}
+.brand-sub{font-size:9px;color:var(--bpale);letter-spacing:.12em;
+  text-transform:uppercase;margin-top:2px}
+.brand-desc{font-size:10px;color:var(--g2);line-height:1.5;
+  border-left:2px solid var(--blue);padding-left:8px;font-style:italic}
+
+/* ── Status strip ──────────────────────────────────────────────── */
+#ss{
+  padding:7px 14px;flex-shrink:0;
+  background:rgba(0,0,0,0.3);
+  border-bottom:1px solid rgba(187,222,251,0.07);
+  display:flex;align-items:center;gap:8px;
+}
+.dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;
+  background:var(--green);box-shadow:0 0 8px var(--green);
+  animation:blink 2s infinite}
+.dot.w{background:var(--amber);box-shadow:0 0 8px var(--amber)}
+.dot.e{background:var(--red);  box-shadow:0 0 8px var(--red);animation:none}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+#st{font-family:var(--mono);font-size:9px;color:var(--g2);flex:1;line-height:1.3}
+
+/* ── Section header ────────────────────────────────────────────── */
+.sh{
+  font-family:var(--mono);font-size:9px;font-weight:600;
+  color:var(--blue3);letter-spacing:.18em;text-transform:uppercase;
+  padding:13px 14px 5px;display:flex;align-items:center;gap:7px;
+}
+.sh::after{content:'';flex:1;height:1px;background:rgba(187,222,251,0.1)}
+
+/* ── Field ─────────────────────────────────────────────────────── */
+.f{padding:0 14px 10px}
+.f label{display:block;font-size:9px;font-weight:600;color:var(--g2);
+  letter-spacing:.1em;text-transform:uppercase;margin-bottom:5px}
+.f input{
+  width:100%;padding:8px 10px;
+  background:rgba(255,255,255,0.06);
+  border:1px solid rgba(187,222,251,0.18);border-radius:6px;
+  font-family:var(--mono);font-size:11px;color:var(--white);outline:none;
+  transition:border-color .2s,box-shadow .2s;
+}
+.f input::placeholder{color:rgba(144,164,174,0.4)}
+.f input:focus{border-color:var(--blue3);box-shadow:0 0 0 3px rgba(66,165,245,0.14)}
+
+/* ── Buttons ───────────────────────────────────────────────────── */
+.btn{
+  display:flex;align-items:center;justify-content:center;gap:6px;
+  width:calc(100% - 28px);margin:0 14px 8px;padding:9px 12px;
+  border:none;border-radius:7px;font-family:var(--sans);
+  font-size:12px;font-weight:600;cursor:pointer;
+  transition:all .15s;letter-spacing:.02em;
+}
+.btn:active{transform:scale(0.97)}
+.bp{background:linear-gradient(135deg,var(--blue2),var(--blue));
+   color:var(--white);box-shadow:0 3px 12px rgba(21,101,192,0.4)}
+.bp:hover{background:linear-gradient(135deg,#1e88e5,#0d47a1);
+   box-shadow:0 5px 18px rgba(21,101,192,0.5)}
+.bo{background:transparent;color:var(--bpale);
+   border:1px solid rgba(187,222,251,0.2)}
+.bo:hover{background:rgba(187,222,251,0.07);border-color:rgba(187,222,251,0.38)}
+.br{background:rgba(255,23,68,0.08);color:#ff6e6e;
+   border:1px solid rgba(255,23,68,0.2)}
+.br:hover{background:rgba(255,23,68,0.15)}
+
+/* ── Hint ──────────────────────────────────────────────────────── */
+.hint{
+  margin:0 14px 10px;padding:9px 11px;
+  background:rgba(21,101,192,0.12);
+  border:1px solid rgba(187,222,251,0.14);border-radius:7px;
+  font-size:10px;color:var(--bpale);line-height:1.55;
+}
+.hint strong{color:var(--white)}
+
+/* ── Divider ───────────────────────────────────────────────────── */
+.dv{height:1px;background:rgba(187,222,251,0.08);margin:4px 14px 2px}
+
+/* ── Results ───────────────────────────────────────────────────── */
+#rw{display:none}
+.sc{
+  margin:0 14px 8px;border-radius:8px;overflow:hidden;
+  background:rgba(255,255,255,0.04);
+  border:1px solid rgba(187,222,251,0.12);
+}
+.sch{
+  padding:7px 11px;background:rgba(21,101,192,0.22);
+  display:flex;align-items:center;justify-content:space-between;
+}
+.sn{font-family:var(--mono);font-size:11px;font-weight:700;color:var(--white)}
+.sb2{font-family:var(--mono);font-size:8px;font-weight:600;
+  padding:2px 8px;border-radius:20px;letter-spacing:.06em}
+.bh{background:rgba(0,200,83,.18);color:#69f0ae;border:1px solid rgba(0,200,83,.3)}
+.bm{background:rgba(255,171,0,.18);color:#ffd54f;border:1px solid rgba(255,171,0,.3)}
+.bl{background:rgba(255,23,68,.18);color:#ff8a80;border:1px solid rgba(255,23,68,.3)}
+.scb{padding:9px 11px}
+.co{font-family:var(--mono);font-size:9px;color:var(--g2);margin-bottom:7px}
+.mr{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.mb{background:rgba(0,0,0,.2);border:1px solid rgba(187,222,251,.1);
+  border-radius:6px;padding:6px 8px}
+.ml{font-size:8px;color:var(--g2);letter-spacing:.08em;text-transform:uppercase;margin-bottom:2px}
+.mv{font-family:var(--mono);font-size:15px;font-weight:700;color:var(--white);line-height:1}
+.mu{font-size:8px;color:var(--g2);font-weight:400}
+.bw{height:3px;background:rgba(187,222,251,.15);border-radius:2px;margin-top:5px;overflow:hidden}
+.bf{height:100%;background:linear-gradient(90deg,var(--blue3),var(--blue));
+  border-radius:2px;transition:width .6s cubic-bezier(.4,0,.2,1)}
+
+/* ── Legend ────────────────────────────────────────────────────── */
+.ramp{height:8px;margin:5px 14px 2px;border-radius:4px}
+.rl{display:flex;justify-content:space-between;
+  font-family:var(--mono);font-size:8px;color:var(--g2);padding:2px 14px 0}
+.li{display:flex;align-items:center;gap:8px;padding:3px 14px;
+  font-size:10px;color:var(--bpale)}
+.ls{width:12px;height:12px;border-radius:2px;flex-shrink:0}
+
+/* ── About ─────────────────────────────────────────────────────── */
+.ab{
+  margin:0 14px 10px;padding:10px 12px;
+  background:rgba(0,0,0,.22);
+  border:1px solid rgba(187,222,251,.1);border-radius:8px;
+  font-size:10px;color:var(--g2);line-height:1.6;
+}
+.ab a{color:var(--blue3);text-decoration:none}
+.ab a:hover{text-decoration:underline}
+.kv{display:flex;gap:6px;font-family:var(--mono);font-size:9px;margin-bottom:2px}
+.kv .k{color:var(--blue3);flex-shrink:0}.kv .v{color:var(--g2)}
+
+/* ── Loader ────────────────────────────────────────────────────── */
+#ld{
+  display:none;position:absolute;inset:0;
+  background:rgba(10,31,60,.55);backdrop-filter:blur(4px);
+  align-items:center;justify-content:center;flex-direction:column;gap:14px;
+  z-index:10;pointer-events:none;
+}
+#ld.on{display:flex}
+.sp{width:38px;height:38px;border:3px solid rgba(187,222,251,.2);
+  border-top-color:var(--blue3);border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.lm{font-family:var(--mono);font-size:11px;color:var(--white);letter-spacing:.06em}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- ══ SIDEBAR ══════════════════════════════════════════════════ -->
+  <div id="sb">
+    <div id="brand">
+      <div class="brand-row">
+        <div class="drop"></div>
+        <div>
+          <div class="brand-name">CompTech Solutions</div>
+          <div class="brand-sub">Water Systems · GIS</div>
+        </div>
+      </div>
+      <div class="brand-desc">Spatial intelligence for groundwater siting — powered by Earth Engine.</div>
+    </div>
+
+    <div id="ss"><div class="dot" id="sd"></div><span id="st">Ready — draw a polygon to begin.</span></div>
+
+    <div id="sb-scroll">
+
+      <!-- 01 Navigate -->
+      <div class="sh">01 · Navigate</div>
+      <div class="f">
+        <label for="ci">Coordinates (Lon, Lat)</label>
+        <input type="text" id="ci" placeholder="31.1066, -17.9318" value="31.1066, -17.9318"/>
+      </div>
+      <button class="btn bo" onclick="doZoom()">🔍 &nbsp;Zoom to Location</button>
+
+      <div class="dv"></div>
+
+      <!-- 02 Draw -->
+      <div class="sh">02 · Draw AOI</div>
+      <div class="hint">
+        In the map: activate the <strong>polygon tool</strong> (toolbar top-left) →
+        click to place vertices → <strong>double-click</strong> to close.
+      </div>
+      <button class="btn br" onclick="doClear()">✕ &nbsp;Clear Drawn Polygon</button>
+
+      <div class="dv"></div>
+
+      <!-- 03 Run -->
+      <div class="sh">03 · Analyse</div>
+      <button class="btn bp" onclick="doRun()">▶ &nbsp;Run Groundwater Analysis</button>
+
+      <div class="dv"></div>
+
+      <!-- Results -->
+      <div id="rw">
+        <div class="sh">Results</div>
+        <div id="rb"></div>
+        <div class="dv"></div>
+      </div>
+
+      <!-- Legend -->
+      <div class="sh">Legend</div>
+      <div style="padding:0 14px 3px;font-size:9px;color:var(--g2);letter-spacing:.08em;text-transform:uppercase">Groundwater Potential (GWPZ)</div>
+      <div class="ramp" style="background:linear-gradient(90deg,#fff7bc,#41b6c4,#0c2c84)"></div>
+      <div class="rl"><span>Low</span><span>Medium</span><span>High</span></div>
+      <div style="padding:8px 14px 3px;font-size:9px;color:var(--g2);letter-spacing:.08em;text-transform:uppercase">Water Table Depth</div>
+      <div class="ramp" style="background:linear-gradient(90deg,#2c7bb6,#ffffbf,#d7191c)"></div>
+      <div class="rl"><span>Shallow</span><span>~50 m</span><span>100 m</span></div>
+      <div style="height:5px"></div>
+      <div class="li">
+        <div class="ls" style="background:#ff0000;border-radius:50%;box-shadow:0 0 6px rgba(255,0,0,.5)"></div>
+        Top drilling sites
+      </div>
+
+      <div class="dv"></div>
+
+      <!-- About -->
+      <div class="sh">About</div>
+      <div class="ab">
+        <div class="kv"><span class="k">org</span><span class="v">Comp Tech Solutions</span></div>
+        <div class="kv"><span class="k">loc</span><span class="v">Mt Pleasant, Harare, ZW</span></div>
+        <div class="kv"><span class="k">tel</span><span class="v"><a href="tel:+263777802434">+263 777 802 434</a></span></div>
+        <div class="kv"><span class="k">web</span><span class="v"><a href="https://ctechs.onrender.com" target="_blank">ctechs.onrender.com</a></span></div>
+        <div style="height:7px"></div>
+        GIS &amp; mapping solutions for government, NGOs and enterprise — custom web maps,
+        spatial analysis and geospatial pipelines using QGIS, ArcGIS, PostGIS &amp; Mapbox.
+        <div style="height:6px"></div>
+        This tool fuses <strong style="color:var(--bpale)">JRC · CHIRPS · SRTM · OpenLandMap · ESA WorldCover</strong>
+        into a weighted GWPZ index to recommend optimal borehole locations.
+        <div style="height:6px"></div>
+        <em style="font-size:9px">Depth estimates are model-based (max 100 m). Validate with local borehole records.</em>
+      </div>
+
+    </div><!-- /sb-scroll -->
+  </div><!-- /sb -->
+
+  <!-- ══ MAP PANE ════════════════════════════════════════════════ -->
+  <div id="mp">
+    <iframe id="gee-frame"
+      src="https://tatendandlala.projects.earthengine.app/view/nakiso"
+      allowfullscreen>
+    </iframe>
+    <div id="ld">
+      <div class="sp"></div>
+      <div class="lm" id="lm">Running analysis…</div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+var frame  = document.getElementById('gee-frame');
+var loaded = false;
+var queue  = []; // commands queued before iframe ready
+
+frame.addEventListener('load', function(){ loaded = true; flushQueue(); });
+
+/* ── Call a function on the GEE iframe's window directly ───────── */
+function geeCall(fn, args) {
+  if (!loaded) { queue.push([fn, args]); return; }
+  try {
+    var w = frame.contentWindow;
+    if (w[fn]) { w[fn].apply(w, args || []); return; }
+  } catch(e) {}
+  // Cross-origin fallback: postMessage
+  frame.contentWindow.postMessage({action: fn, args: args || []}, '*');
+}
+
+function flushQueue() {
+  while (queue.length) { var c = queue.shift(); geeCall(c[0], c[1]); }
+}
+
+/* ── Status helpers ─────────────────────────────────────────────── */
+function setSt(msg, type) {
+  document.getElementById('st').textContent = msg;
+  var d = document.getElementById('sd');
+  d.className = 'dot' + (type==='w' ? ' w' : type==='e' ? ' e' : '');
+}
+function showLd(msg) {
+  document.getElementById('lm').textContent = msg || 'Running analysis…';
+  document.getElementById('ld').classList.add('on');
+}
+function hideLd() { document.getElementById('ld').classList.remove('on'); }
+
+/* ── Sidebar actions ────────────────────────────────────────────── */
+function doZoom() {
+  var p = document.getElementById('ci').value.split(',')
+            .map(function(s){ return parseFloat(s.trim()); });
+  if (p.length < 2 || isNaN(p[0]) || isNaN(p[1])) {
+    setSt('Invalid coordinates — use Lon, Lat', 'w'); return;
+  }
+  geeCall('geeZoomTo', [p[0], p[1], 13]);
+  setSt('Zoomed to ' + p[0].toFixed(4) + ', ' + p[1].toFixed(4), '');
+}
+
+function doClear() {
+  geeCall('geeClearAOI', []);
+  document.getElementById('rw').style.display = 'none';
+  document.getElementById('rb').innerHTML = '';
+  setSt('AOI cleared — draw a new polygon.', '');
+}
+
+function doRun() {
+  geeCall('geeRunAnalysis', []);
+  setSt('Analysis running — please wait…', '');
+  showLd('Running groundwater analysis…');
+  setTimeout(hideLd, 120000);
+}
+
+/* ── Receive messages from GEE iframe ───────────────────────────── */
+window.addEventListener('message', function(e) {
+  var d = e.data; if (!d || !d.type) return;
+  if (d.type === 'status') setSt(d.message, d.level === 'warn' ? 'w' : d.level === 'err' ? 'e' : '');
+  if (d.type === 'analysisComplete') {
+    hideLd();
+    setSt('Done — ' + d.candidateCount + ' candidate points evaluated.', '');
+    if (d.sites && d.sites.length) renderResults(d.sites);
+  }
+  if (d.type === 'error') { hideLd(); setSt('Error: ' + d.message, 'e'); }
+});
+
+/* ── Render site cards ──────────────────────────────────────────── */
+function qual(g) {
+  return g >= 0.65 ? {l:'High',    c:'bh'}
+       : g >= 0.40 ? {l:'Moderate',c:'bm'}
+       :             {l:'Low',     c:'bl'};
+}
+function renderResults(sites) {
+  var rw = document.getElementById('rw');
+  var rb = document.getElementById('rb');
+  rb.innerHTML = '';
+  sites.forEach(function(s, i) {
+    var q  = qual(s.gwpz);
+    var pc = Math.round(s.gwpz * 100);
+    rb.insertAdjacentHTML('beforeend',
+      '<div class="sc">'+
+        '<div class="sch">'+
+          '<span class="sn">Site '+(i+1)+'</span>'+
+          '<span class="sb2 '+q.c+'">'+q.l+'</span>'+
+        '</div>'+
+        '<div class="scb">'+
+          '<div class="co">📍 '+Number(s.lon).toFixed(6)+',  '+Number(s.lat).toFixed(6)+'</div>'+
+          '<div class="mr">'+
+            '<div class="mb"><div class="ml">GWPZ</div>'+
+              '<div class="mv">'+Number(s.gwpz).toFixed(3)+'<span class="mu"> /1.0</span></div>'+
+              '<div class="bw"><div class="bf" style="width:'+pc+'%"></div></div></div>'+
+            '<div class="mb"><div class="ml">Est. Depth</div>'+
+              '<div class="mv">'+Number(s.depth).toFixed(1)+'<span class="mu"> m</span></div></div>'+
+          '</div>'+
+        '</div>'+
+      '</div>'
+    );
+  });
+  rw.style.display = 'block';
+}
+
+/* ── Enter key zooms ────────────────────────────────────────────── */
+document.getElementById('ci').addEventListener('keydown', function(e){ if(e.key==='Enter') doZoom(); });
+</script>
+</body>
+</html>
