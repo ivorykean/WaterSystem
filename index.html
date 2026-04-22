@@ -3,83 +3,103 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>CompTech Solutions | Water Systems</title>
+<title>CompTech Solutions | Water Systems — Groundwater Finder</title>
+
+<!-- Leaflet -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+
+<!-- Leaflet Draw -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.draw/1.0.4/leaflet.draw.css"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.draw/1.0.4/leaflet.draw.js"></script>
+
+<!-- Earth Engine JS client -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/google-api-client/1.1.0/apiclient.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@google/earthengine@1.7.15/build/ee_api_js_npm.js"></script>
+
+<!-- Fonts -->
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600;700&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,300&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 :root{
-  --navy:   #0a1f3c;
-  --navy2:  #0d2a50;
-  --blue:   #1565c0;
-  --blue2:  #1976d2;
-  --blue3:  #42a5f5;
-  --blight: #e3f2fd;
-  --bpale:  #bbdefb;
-  --white:  #ffffff;
-  --off:    #f5f9ff;
-  --g1:     #607d8b;
-  --g2:     #90a4ae;
-  --gbg:    #eceff1;
-  --green:  #00c853;
-  --amber:  #ffab00;
-  --red:    #ff1744;
-  --sw:     290px;   /* sidebar width */
-  --mono:   'IBM Plex Mono', monospace;
-  --sans:   'DM Sans', sans-serif;
+  --navy:  #0a1f3c;
+  --navy2: #0d2a50;
+  --blue:  #1565c0;
+  --blue2: #1976d2;
+  --blue3: #42a5f5;
+  --blt:   #e3f2fd;
+  --bpl:   #bbdefb;
+  --white: #ffffff;
+  --off:   #f4f8ff;
+  --g1:    #607d8b;
+  --g2:    #90a4ae;
+  --green: #00c853;
+  --amber: #ffab00;
+  --red:   #ff1744;
+  --sw:    290px;
+  --mono:  'IBM Plex Mono', monospace;
+  --sans:  'DM Sans', sans-serif;
 }
 html,body{width:100%;height:100%;overflow:hidden;font-family:var(--sans);background:#000}
-
-/* ── Root: sidebar | map ───────────────────────────────────────── */
 #app{display:flex;width:100vw;height:100vh;overflow:hidden}
 
-/* ── Sidebar ───────────────────────────────────────────────────── */
+/* ── Sidebar ───────────────────────────────────────────── */
 #sb{
   width:var(--sw);min-width:var(--sw);height:100vh;
-  background:var(--navy);
-  display:flex;flex-direction:column;
-  overflow:hidden;
-  box-shadow:3px 0 20px rgba(0,0,0,0.5);
-  z-index:2;
+  background:var(--navy);display:flex;flex-direction:column;
+  overflow:hidden;box-shadow:3px 0 24px rgba(0,0,0,0.55);z-index:100;
 }
-#sb-scroll{
-  flex:1;overflow-y:auto;overflow-x:hidden;padding-bottom:16px;
-}
-#sb-scroll::-webkit-scrollbar{width:3px}
-#sb-scroll::-webkit-scrollbar-thumb{background:rgba(187,222,251,0.15);border-radius:2px}
+#sb-body{flex:1;overflow-y:auto;overflow-x:hidden;padding-bottom:20px}
+#sb-body::-webkit-scrollbar{width:3px}
+#sb-body::-webkit-scrollbar-thumb{background:rgba(187,222,251,0.15);border-radius:2px}
 
-/* ── Map pane ──────────────────────────────────────────────────── */
-#mp{flex:1;height:100vh;position:relative;overflow:hidden}
-/* iframe fills map pane 100% — NO shifting, NO cropping */
-#gee-frame{
-  position:absolute;inset:0;
-  width:100%;height:100%;
-  border:none;
-}
+/* ── Map pane ──────────────────────────────────────────── */
+#mp{flex:1;height:100vh;position:relative}
+#map{width:100%;height:100%}
 
-/* ── Brand header ──────────────────────────────────────────────── */
+/* ── Auth screen ───────────────────────────────────────── */
+#auth-screen{
+  position:absolute;inset:0;background:rgba(10,31,60,0.92);
+  display:flex;align-items:center;justify-content:center;
+  z-index:200;flex-direction:column;gap:16px;
+}
+.auth-box{
+  background:var(--navy2);border:1px solid rgba(187,222,251,0.2);
+  border-radius:14px;padding:32px 36px;text-align:center;max-width:340px;
+}
+.auth-box .drop{
+  width:48px;height:48px;margin:0 auto 16px;
+  background:linear-gradient(135deg,var(--blue3),var(--blue));
+  border-radius:50% 50% 50% 0;transform:rotate(-45deg);
+  box-shadow:0 0 24px rgba(66,165,245,0.5);
+}
+.auth-box h2{font-family:var(--mono);font-size:14px;font-weight:700;
+  color:var(--white);letter-spacing:.08em;margin-bottom:6px}
+.auth-box p{font-size:11px;color:var(--g2);line-height:1.6;margin-bottom:20px}
+
+/* ── Brand ─────────────────────────────────────────────── */
 #brand{
   padding:14px 14px 12px;
   background:linear-gradient(150deg,#0d2a50,#0a1f3c);
-  border-bottom:1px solid rgba(187,222,251,0.1);
-  flex-shrink:0;
+  border-bottom:1px solid rgba(187,222,251,0.1);flex-shrink:0;
 }
-.brand-row{display:flex;align-items:center;gap:10px;margin-bottom:7px}
-.drop{
-  width:32px;height:32px;flex-shrink:0;
+.br-row{display:flex;align-items:center;gap:10px;margin-bottom:7px}
+.drop-s{
+  width:30px;height:30px;flex-shrink:0;
   background:linear-gradient(135deg,var(--blue3),var(--blue));
   border-radius:50% 50% 50% 0;transform:rotate(-45deg);
-  box-shadow:0 0 14px rgba(66,165,245,0.4);
+  box-shadow:0 0 12px rgba(66,165,245,0.4);
 }
-.brand-name{font-family:var(--mono);font-weight:700;font-size:10px;
+.br-name{font-family:var(--mono);font-weight:700;font-size:10px;
   color:var(--white);letter-spacing:.1em;text-transform:uppercase;line-height:1.2}
-.brand-sub{font-size:9px;color:var(--bpale);letter-spacing:.12em;
+.br-sub{font-size:9px;color:var(--bpl);letter-spacing:.12em;
   text-transform:uppercase;margin-top:2px}
-.brand-desc{font-size:10px;color:var(--g2);line-height:1.5;
+.br-desc{font-size:10px;color:var(--g2);line-height:1.5;
   border-left:2px solid var(--blue);padding-left:8px;font-style:italic}
 
-/* ── Status strip ──────────────────────────────────────────────── */
+/* ── Status strip ──────────────────────────────────────── */
 #ss{
   padding:7px 14px;flex-shrink:0;
   background:rgba(0,0,0,0.3);
@@ -87,86 +107,78 @@ html,body{width:100%;height:100%;overflow:hidden;font-family:var(--sans);backgro
   display:flex;align-items:center;gap:8px;
 }
 .dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;
-  background:var(--green);box-shadow:0 0 8px var(--green);
+  background:var(--green);box-shadow:0 0 7px var(--green);
   animation:blink 2s infinite}
-.dot.w{background:var(--amber);box-shadow:0 0 8px var(--amber)}
-.dot.e{background:var(--red);  box-shadow:0 0 8px var(--red);animation:none}
+.dot.w{background:var(--amber);box-shadow:0 0 7px var(--amber)}
+.dot.e{background:var(--red);  box-shadow:0 0 7px var(--red);animation:none}
+.dot.i{background:var(--blue3);box-shadow:0 0 7px var(--blue3)}
 @keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
 #st{font-family:var(--mono);font-size:9px;color:var(--g2);flex:1;line-height:1.3}
 
-/* ── Section header ────────────────────────────────────────────── */
-.sh{
-  font-family:var(--mono);font-size:9px;font-weight:600;
+/* ── Section header ────────────────────────────────────── */
+.sh{font-family:var(--mono);font-size:9px;font-weight:600;
   color:var(--blue3);letter-spacing:.18em;text-transform:uppercase;
-  padding:13px 14px 5px;display:flex;align-items:center;gap:7px;
-}
+  padding:13px 14px 5px;display:flex;align-items:center;gap:7px}
 .sh::after{content:'';flex:1;height:1px;background:rgba(187,222,251,0.1)}
 
-/* ── Field ─────────────────────────────────────────────────────── */
-.f{padding:0 14px 10px}
-.f label{display:block;font-size:9px;font-weight:600;color:var(--g2);
+/* ── Field ─────────────────────────────────────────────── */
+.fld{padding:0 14px 10px}
+.fld label{display:block;font-size:9px;font-weight:600;color:var(--g2);
   letter-spacing:.1em;text-transform:uppercase;margin-bottom:5px}
-.f input{
+.fld input{
   width:100%;padding:8px 10px;
   background:rgba(255,255,255,0.06);
   border:1px solid rgba(187,222,251,0.18);border-radius:6px;
   font-family:var(--mono);font-size:11px;color:var(--white);outline:none;
   transition:border-color .2s,box-shadow .2s;
 }
-.f input::placeholder{color:rgba(144,164,174,0.4)}
-.f input:focus{border-color:var(--blue3);box-shadow:0 0 0 3px rgba(66,165,245,0.14)}
+.fld input::placeholder{color:rgba(144,164,174,0.4)}
+.fld input:focus{border-color:var(--blue3);box-shadow:0 0 0 3px rgba(66,165,245,0.13)}
 
-/* ── Buttons ───────────────────────────────────────────────────── */
+/* ── Buttons ───────────────────────────────────────────── */
 .btn{
   display:flex;align-items:center;justify-content:center;gap:6px;
   width:calc(100% - 28px);margin:0 14px 8px;padding:9px 12px;
   border:none;border-radius:7px;font-family:var(--sans);
-  font-size:12px;font-weight:600;cursor:pointer;
-  transition:all .15s;letter-spacing:.02em;
+  font-size:12px;font-weight:600;cursor:pointer;transition:all .15s;
 }
-.btn:active{transform:scale(0.97)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn:active:not(:disabled){transform:scale(.97)}
 .bp{background:linear-gradient(135deg,var(--blue2),var(--blue));
-   color:var(--white);box-shadow:0 3px 12px rgba(21,101,192,0.4)}
-.bp:hover{background:linear-gradient(135deg,#1e88e5,#0d47a1);
-   box-shadow:0 5px 18px rgba(21,101,192,0.5)}
-.bo{background:transparent;color:var(--bpale);
-   border:1px solid rgba(187,222,251,0.2)}
-.bo:hover{background:rgba(187,222,251,0.07);border-color:rgba(187,222,251,0.38)}
-.br{background:rgba(255,23,68,0.08);color:#ff6e6e;
-   border:1px solid rgba(255,23,68,0.2)}
-.br:hover{background:rgba(255,23,68,0.15)}
+  color:var(--white);box-shadow:0 3px 12px rgba(21,101,192,0.4)}
+.bp:hover:not(:disabled){background:linear-gradient(135deg,#1e88e5,#0d47a1)}
+.bo{background:transparent;color:var(--bpl);border:1px solid rgba(187,222,251,0.22)}
+.bo:hover:not(:disabled){background:rgba(187,222,251,0.07);border-color:rgba(187,222,251,0.4)}
+.br2{background:rgba(255,23,68,.08);color:#ff6e6e;border:1px solid rgba(255,23,68,.2)}
+.br2:hover:not(:disabled){background:rgba(255,23,68,.15)}
+.bg{background:linear-gradient(135deg,#1b5e20,#2e7d32);color:#fff;
+  box-shadow:0 3px 10px rgba(0,150,0,0.3)}
+.bg:hover:not(:disabled){background:linear-gradient(135deg,#2e7d32,#388e3c)}
 
-/* ── Hint ──────────────────────────────────────────────────────── */
-.hint{
-  margin:0 14px 10px;padding:9px 11px;
+/* ── Hint box ──────────────────────────────────────────── */
+.hint{margin:0 14px 10px;padding:9px 11px;
   background:rgba(21,101,192,0.12);
   border:1px solid rgba(187,222,251,0.14);border-radius:7px;
-  font-size:10px;color:var(--bpale);line-height:1.55;
-}
+  font-size:10px;color:var(--bpl);line-height:1.55}
 .hint strong{color:var(--white)}
 
-/* ── Divider ───────────────────────────────────────────────────── */
+/* ── Divider ───────────────────────────────────────────── */
 .dv{height:1px;background:rgba(187,222,251,0.08);margin:4px 14px 2px}
 
-/* ── Results ───────────────────────────────────────────────────── */
+/* ── Results ───────────────────────────────────────────── */
 #rw{display:none}
-.sc{
-  margin:0 14px 8px;border-radius:8px;overflow:hidden;
-  background:rgba(255,255,255,0.04);
-  border:1px solid rgba(187,222,251,0.12);
-}
-.sch{
-  padding:7px 11px;background:rgba(21,101,192,0.22);
-  display:flex;align-items:center;justify-content:space-between;
-}
+.sc{margin:0 14px 8px;border-radius:8px;overflow:hidden;
+  background:rgba(255,255,255,0.04);border:1px solid rgba(187,222,251,0.12)}
+.sch{padding:7px 11px;background:rgba(21,101,192,0.22);
+  display:flex;align-items:center;justify-content:space-between}
 .sn{font-family:var(--mono);font-size:11px;font-weight:700;color:var(--white)}
-.sb2{font-family:var(--mono);font-size:8px;font-weight:600;
+.sbg{font-family:var(--mono);font-size:8px;font-weight:600;
   padding:2px 8px;border-radius:20px;letter-spacing:.06em}
-.bh{background:rgba(0,200,83,.18);color:#69f0ae;border:1px solid rgba(0,200,83,.3)}
-.bm{background:rgba(255,171,0,.18);color:#ffd54f;border:1px solid rgba(255,171,0,.3)}
-.bl{background:rgba(255,23,68,.18);color:#ff8a80;border:1px solid rgba(255,23,68,.3)}
+.qh{background:rgba(0,200,83,.18);color:#69f0ae;border:1px solid rgba(0,200,83,.3)}
+.qm{background:rgba(255,171,0,.18);color:#ffd54f;border:1px solid rgba(255,171,0,.3)}
+.ql{background:rgba(255,23,68,.18);color:#ff8a80;border:1px solid rgba(255,23,68,.3)}
 .scb{padding:9px 11px}
-.co{font-family:var(--mono);font-size:9px;color:var(--g2);margin-bottom:7px}
+.coo{font-family:var(--mono);font-size:9px;color:var(--g2);margin-bottom:7px}
 .mr{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .mb{background:rgba(0,0,0,.2);border:1px solid rgba(187,222,251,.1);
   border-radius:6px;padding:6px 8px}
@@ -175,85 +187,105 @@ html,body{width:100%;height:100%;overflow:hidden;font-family:var(--sans);backgro
 .mu{font-size:8px;color:var(--g2);font-weight:400}
 .bw{height:3px;background:rgba(187,222,251,.15);border-radius:2px;margin-top:5px;overflow:hidden}
 .bf{height:100%;background:linear-gradient(90deg,var(--blue3),var(--blue));
-  border-radius:2px;transition:width .6s cubic-bezier(.4,0,.2,1)}
+  border-radius:2px;transition:width .7s cubic-bezier(.4,0,.2,1)}
 
-/* ── Legend ────────────────────────────────────────────────────── */
+/* ── Legend ────────────────────────────────────────────── */
 .ramp{height:8px;margin:5px 14px 2px;border-radius:4px}
 .rl{display:flex;justify-content:space-between;
   font-family:var(--mono);font-size:8px;color:var(--g2);padding:2px 14px 0}
-.li{display:flex;align-items:center;gap:8px;padding:3px 14px;
-  font-size:10px;color:var(--bpale)}
+.li{display:flex;align-items:center;gap:8px;padding:3px 14px;font-size:10px;color:var(--bpl)}
 .ls{width:12px;height:12px;border-radius:2px;flex-shrink:0}
 
-/* ── About ─────────────────────────────────────────────────────── */
-.ab{
-  margin:0 14px 10px;padding:10px 12px;
-  background:rgba(0,0,0,.22);
-  border:1px solid rgba(187,222,251,.1);border-radius:8px;
-  font-size:10px;color:var(--g2);line-height:1.6;
-}
+/* ── About ─────────────────────────────────────────────── */
+.ab{margin:0 14px 10px;padding:10px 12px;
+  background:rgba(0,0,0,.22);border:1px solid rgba(187,222,251,.1);
+  border-radius:8px;font-size:10px;color:var(--g2);line-height:1.6}
 .ab a{color:var(--blue3);text-decoration:none}
 .ab a:hover{text-decoration:underline}
 .kv{display:flex;gap:6px;font-family:var(--mono);font-size:9px;margin-bottom:2px}
 .kv .k{color:var(--blue3);flex-shrink:0}.kv .v{color:var(--g2)}
 
-/* ── Loader ────────────────────────────────────────────────────── */
-#ld{
-  display:none;position:absolute;inset:0;
-  background:rgba(10,31,60,.55);backdrop-filter:blur(4px);
-  align-items:center;justify-content:center;flex-direction:column;gap:14px;
-  z-index:10;pointer-events:none;
-}
+/* ── Loader ────────────────────────────────────────────── */
+#ld{display:none;position:absolute;inset:0;
+  background:rgba(10,31,60,.6);backdrop-filter:blur(4px);
+  align-items:center;justify-content:center;flex-direction:column;gap:16px;z-index:50}
 #ld.on{display:flex}
-.sp{width:38px;height:38px;border:3px solid rgba(187,222,251,.2);
+.sp{width:40px;height:40px;border:3px solid rgba(187,222,251,.2);
   border-top-color:var(--blue3);border-radius:50%;animation:spin .8s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 .lm{font-family:var(--mono);font-size:11px;color:var(--white);letter-spacing:.06em}
+
+/* ── Map attribution tweak ─────────────────────────────── */
+.leaflet-control-attribution{font-size:8px}
 </style>
 </head>
 <body>
-<div id="app">
 
-  <!-- ══ SIDEBAR ══════════════════════════════════════════════════ -->
+<!-- Auth screen (shown until EE initialised) -->
+<div id="auth-screen">
+  <div class="auth-box">
+    <div class="drop"></div>
+    <h2>COMPTECH WATER SYSTEMS</h2>
+    <p>
+      This tool uses Google Earth Engine to compute groundwater potential zones.
+      Sign in with your Google account to continue.<br><br>
+      <strong style="color:var(--bpl)">You need an authorised Earth Engine account.</strong>
+    </p>
+    <button class="btn bp" style="width:100%;margin:0" onclick="doAuth()">
+      🔑 &nbsp;Sign in with Google
+    </button>
+    <p style="margin-top:12px;font-size:9px;color:var(--g2)">
+      Replace <code style="color:var(--blue3)">YOUR_CLIENT_ID</code> in the script
+      with your OAuth 2.0 Client ID from Google Cloud Console.
+    </p>
+  </div>
+</div>
+
+<div id="app">
+  <!-- ══ SIDEBAR ══════════════════════════════════════════ -->
   <div id="sb">
     <div id="brand">
-      <div class="brand-row">
-        <div class="drop"></div>
+      <div class="br-row">
+        <div class="drop-s"></div>
         <div>
-          <div class="brand-name">CompTech Solutions</div>
-          <div class="brand-sub">Water Systems · GIS</div>
+          <div class="br-name">CompTech Solutions</div>
+          <div class="br-sub">Water Systems · GIS</div>
         </div>
       </div>
-      <div class="brand-desc">Spatial intelligence for groundwater siting — powered by Earth Engine.</div>
+      <div class="br-desc">Spatial intelligence for groundwater siting — Earth Engine + Leaflet.</div>
     </div>
 
-    <div id="ss"><div class="dot" id="sd"></div><span id="st">Ready — draw a polygon to begin.</span></div>
+    <div id="ss">
+      <div class="dot i" id="sd"></div>
+      <span id="st">Initialising Earth Engine…</span>
+    </div>
 
-    <div id="sb-scroll">
+    <div id="sb-body">
 
       <!-- 01 Navigate -->
       <div class="sh">01 · Navigate</div>
-      <div class="f">
-        <label for="ci">Coordinates (Lon, Lat)</label>
+      <div class="fld">
+        <label>Coordinates (Lon, Lat)</label>
         <input type="text" id="ci" placeholder="31.1066, -17.9318" value="31.1066, -17.9318"/>
       </div>
-      <button class="btn bo" onclick="doZoom()">🔍 &nbsp;Zoom to Location</button>
+      <button class="btn bo" id="btn-zoom" onclick="doZoom()" disabled>🔍 &nbsp;Zoom to Location</button>
 
       <div class="dv"></div>
 
       <!-- 02 Draw -->
       <div class="sh">02 · Draw AOI</div>
       <div class="hint">
-        In the map: activate the <strong>polygon tool</strong> (toolbar top-left) →
-        click to place vertices → <strong>double-click</strong> to close.
+        Click <strong>Start Drawing</strong> below, then click on the map to place
+        polygon vertices. <strong>Click the first point</strong> to close the shape.
       </div>
-      <button class="btn br" onclick="doClear()">✕ &nbsp;Clear Drawn Polygon</button>
+      <button class="btn bg"  id="btn-draw"  onclick="startDraw()"  disabled>✏ &nbsp;Start Drawing Polygon</button>
+      <button class="btn br2" id="btn-clear" onclick="doClear()"    disabled>✕ &nbsp;Clear Polygon</button>
 
       <div class="dv"></div>
 
       <!-- 03 Run -->
       <div class="sh">03 · Analyse</div>
-      <button class="btn bp" onclick="doRun()">▶ &nbsp;Run Groundwater Analysis</button>
+      <button class="btn bp" id="btn-run" onclick="doRun()" disabled>▶ &nbsp;Run Groundwater Analysis</button>
 
       <div class="dv"></div>
 
@@ -266,15 +298,18 @@ html,body{width:100%;height:100%;overflow:hidden;font-family:var(--sans);backgro
 
       <!-- Legend -->
       <div class="sh">Legend</div>
-      <div style="padding:0 14px 3px;font-size:9px;color:var(--g2);letter-spacing:.08em;text-transform:uppercase">Groundwater Potential (GWPZ)</div>
+      <div style="padding:0 14px 3px;font-size:9px;color:var(--g2);
+                  letter-spacing:.08em;text-transform:uppercase">Groundwater Potential (GWPZ)</div>
       <div class="ramp" style="background:linear-gradient(90deg,#fff7bc,#41b6c4,#0c2c84)"></div>
       <div class="rl"><span>Low</span><span>Medium</span><span>High</span></div>
-      <div style="padding:8px 14px 3px;font-size:9px;color:var(--g2);letter-spacing:.08em;text-transform:uppercase">Water Table Depth</div>
+      <div style="padding:8px 14px 3px;font-size:9px;color:var(--g2);
+                  letter-spacing:.08em;text-transform:uppercase">Water Table Depth</div>
       <div class="ramp" style="background:linear-gradient(90deg,#2c7bb6,#ffffbf,#d7191c)"></div>
       <div class="rl"><span>Shallow</span><span>~50 m</span><span>100 m</span></div>
       <div style="height:5px"></div>
       <div class="li">
-        <div class="ls" style="background:#ff0000;border-radius:50%;box-shadow:0 0 6px rgba(255,0,0,.5)"></div>
+        <div class="ls" style="background:#ff0000;border-radius:50%;
+             box-shadow:0 0 6px rgba(255,0,0,.5)"></div>
         Top drilling sites
       </div>
 
@@ -288,124 +323,342 @@ html,body{width:100%;height:100%;overflow:hidden;font-family:var(--sans);backgro
         <div class="kv"><span class="k">tel</span><span class="v"><a href="tel:+263777802434">+263 777 802 434</a></span></div>
         <div class="kv"><span class="k">web</span><span class="v"><a href="https://ctechs.onrender.com" target="_blank">ctechs.onrender.com</a></span></div>
         <div style="height:7px"></div>
-        GIS &amp; mapping solutions for government, NGOs and enterprise — custom web maps,
-        spatial analysis and geospatial pipelines using QGIS, ArcGIS, PostGIS &amp; Mapbox.
-        <div style="height:6px"></div>
-        This tool fuses <strong style="color:var(--bpale)">JRC · CHIRPS · SRTM · OpenLandMap · ESA WorldCover</strong>
+        Fuses <strong style="color:var(--bpl)">JRC · CHIRPS · SRTM · OpenLandMap · ESA WorldCover</strong>
         into a weighted GWPZ index to recommend optimal borehole locations.
-        <div style="height:6px"></div>
-        <em style="font-size:9px">Depth estimates are model-based (max 100 m). Validate with local borehole records.</em>
+        <div style="height:5px"></div>
+        <em style="font-size:9px">Depth estimates are model-based (max 100 m).
+        Validate with local borehole records.</em>
       </div>
 
-    </div><!-- /sb-scroll -->
-  </div><!-- /sb -->
+    </div>
+  </div>
 
-  <!-- ══ MAP PANE ════════════════════════════════════════════════ -->
+  <!-- ══ MAP PANE ════════════════════════════════════════ -->
   <div id="mp">
-    <iframe id="gee-frame"
-      src="https://tatendandlala.projects.earthengine.app/view/nakiso"
-      allowfullscreen>
-    </iframe>
+    <div id="map"></div>
     <div id="ld">
       <div class="sp"></div>
       <div class="lm" id="lm">Running analysis…</div>
     </div>
   </div>
-
 </div>
 
 <script>
-var frame  = document.getElementById('gee-frame');
-var loaded = false;
-var queue  = []; // commands queued before iframe ready
+// ═══════════════════════════════════════════════════════════════
+// CONFIG — replace with your own OAuth 2.0 Client ID
+// Get one at: console.cloud.google.com → APIs & Services → Credentials
+// ═══════════════════════════════════════════════════════════════
+var CLIENT_ID = '86036402642-p5e70p3089bob0tuiefb10bhghjv1k90.apps.googleusercontent.com';
 
-frame.addEventListener('load', function(){ loaded = true; flushQueue(); });
+// ── State ──────────────────────────────────────────────────────
+var map, drawnItems, drawControl, drawingEnabled = false;
+var eeReady = false;
+var gwpzLayer = null, wtdLayer = null, siteMarkers = [];
 
-/* ── Call a function on the GEE iframe's window directly ───────── */
-function geeCall(fn, args) {
-  if (!loaded) { queue.push([fn, args]); return; }
-  try {
-    var w = frame.contentWindow;
-    if (w[fn]) { w[fn].apply(w, args || []); return; }
-  } catch(e) {}
-  // Cross-origin fallback: postMessage
-  frame.contentWindow.postMessage({action: fn, args: args || []}, '*');
+// ── Leaflet map init ───────────────────────────────────────────
+function initMap() {
+  map = L.map('map', {zoomControl: true}).setView([-17.9318, 31.1066], 9);
+
+  // Satellite basemap (Google via proxy-free tile)
+  L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+    attribution: 'Tiles © Esri &mdash; Source: Esri, USGS, NOAA',
+    maxZoom: 19
+  }).addTo(map);
+
+  // Hybrid labels on top
+  L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager_only_labels/{z}/{x}/{y}{r}.png', {
+    attribution: '© CartoDB',
+    subdomains: 'abcd', maxZoom: 19, opacity: 0.8
+  }).addTo(map);
+
+  // Drawing layer
+  drawnItems = new L.FeatureGroup();
+  map.addLayer(drawnItems);
+
+  drawControl = new L.Control.Draw({
+    draw: {
+      polygon:   {shapeOptions: {color:'#42a5f5', fillOpacity:0.15}},
+      polyline:  false, rectangle: false,
+      circle:    false, marker:    false, circlemarker: false
+    },
+    edit: { featureGroup: drawnItems }
+  });
+
+  // Capture drawn polygon
+  map.on(L.Draw.Event.CREATED, function(e) {
+    drawnItems.clearLayers();
+    drawnItems.addLayer(e.layer);
+    setSt('Polygon drawn. Click Run Analysis.', '');
+    drawingEnabled = false;
+  });
 }
 
-function flushQueue() {
-  while (queue.length) { var c = queue.shift(); geeCall(c[0], c[1]); }
+// ── Auth ───────────────────────────────────────────────────────
+function doAuth() {
+  setSt('Opening Google sign-in…', 'i');
+  ee.data.authenticateViaOauth(
+    CLIENT_ID,
+    onEEReady,
+    function(err) { setSt('Auth error: ' + err, 'e'); },
+    null,
+    function() { ee.data.authenticateViaPopup(onEEReady); }
+  );
 }
 
-/* ── Status helpers ─────────────────────────────────────────────── */
-function setSt(msg, type) {
-  document.getElementById('st').textContent = msg;
-  var d = document.getElementById('sd');
-  d.className = 'dot' + (type==='w' ? ' w' : type==='e' ? ' e' : '');
+function onEEReady() {
+  ee.initialize(null, null, function() {
+    eeReady = true;
+    document.getElementById('auth-screen').style.display = 'none';
+    setSt('Earth Engine ready.', '');
+    enableButtons(true);
+  }, function(err) {
+    setSt('EE init error: ' + err, 'e');
+  });
 }
-function showLd(msg) {
-  document.getElementById('lm').textContent = msg || 'Running analysis…';
-  document.getElementById('ld').classList.add('on');
-}
-function hideLd() { document.getElementById('ld').classList.remove('on'); }
 
-/* ── Sidebar actions ────────────────────────────────────────────── */
+function enableButtons(on) {
+  ['btn-zoom','btn-draw','btn-clear','btn-run'].forEach(function(id){
+    document.getElementById(id).disabled = !on;
+  });
+}
+
+// ── Step 1: Zoom ───────────────────────────────────────────────
 function doZoom() {
   var p = document.getElementById('ci').value.split(',')
             .map(function(s){ return parseFloat(s.trim()); });
   if (p.length < 2 || isNaN(p[0]) || isNaN(p[1])) {
     setSt('Invalid coordinates — use Lon, Lat', 'w'); return;
   }
-  geeCall('geeZoomTo', [p[0], p[1], 13]);
+  map.setView([p[1], p[0]], 13);
   setSt('Zoomed to ' + p[0].toFixed(4) + ', ' + p[1].toFixed(4), '');
 }
 
+// ── Step 2: Draw / Clear ───────────────────────────────────────
+function startDraw() {
+  if (!drawingEnabled) {
+    map.addControl(drawControl);
+    new L.Draw.Polygon(map, drawControl.options.draw.polygon).enable();
+    drawingEnabled = true;
+    setSt('Drawing — click map to place vertices, click first point to close.', 'i');
+  }
+}
+
 function doClear() {
-  geeCall('geeClearAOI', []);
+  drawnItems.clearLayers();
+  clearMapLayers();
   document.getElementById('rw').style.display = 'none';
   document.getElementById('rb').innerHTML = '';
-  setSt('AOI cleared — draw a new polygon.', '');
+  setSt('Polygon cleared — draw a new AOI.', '');
 }
 
+function clearMapLayers() {
+  if (gwpzLayer) { map.removeLayer(gwpzLayer); gwpzLayer = null; }
+  if (wtdLayer)  { map.removeLayer(wtdLayer);  wtdLayer  = null; }
+  siteMarkers.forEach(function(m){ map.removeLayer(m); });
+  siteMarkers = [];
+}
+
+// ── Step 3: Run Analysis ───────────────────────────────────────
 function doRun() {
-  geeCall('geeRunAnalysis', []);
-  setSt('Analysis running — please wait…', '');
-  showLd('Running groundwater analysis…');
-  setTimeout(hideLd, 120000);
+  if (!eeReady) { setSt('Earth Engine not ready yet.', 'w'); return; }
+  var layers = drawnItems.getLayers();
+  if (layers.length === 0) { setSt('Draw a polygon first.', 'w'); return; }
+
+  var latlngs = layers[0].getLatLngs()[0];
+  var coords  = latlngs.map(function(ll){ return [ll.lng, ll.lat]; });
+  // Close the ring
+  coords.push(coords[0]);
+
+  var aoi = ee.Geometry.Polygon([coords]);
+  clearMapLayers();
+  showLoader('Building input layers…');
+  setSt('Running analysis…', 'i');
+
+  runGWPZ(aoi);
 }
 
-/* ── Receive messages from GEE iframe ───────────────────────────── */
-window.addEventListener('message', function(e) {
-  var d = e.data; if (!d || !d.type) return;
-  if (d.type === 'status') setSt(d.message, d.level === 'warn' ? 'w' : d.level === 'err' ? 'e' : '');
-  if (d.type === 'analysisComplete') {
-    hideLd();
-    setSt('Done — ' + d.candidateCount + ' candidate points evaluated.', '');
-    if (d.sites && d.sites.length) renderResults(d.sites);
-  }
-  if (d.type === 'error') { hideLd(); setSt('Error: ' + d.message, 'e'); }
-});
+// ── EE Analysis ───────────────────────────────────────────────
+function runGWPZ(aoi) {
 
-/* ── Render site cards ──────────────────────────────────────────── */
-function qual(g) {
-  return g >= 0.65 ? {l:'High',    c:'bh'}
-       : g >= 0.40 ? {l:'Moderate',c:'bm'}
-       :             {l:'Low',     c:'bl'};
+  // 1. JRC
+  var gsw  = ee.Image('JRC/GSW1_4/GlobalSurfaceWater').select('occurrence').unmask(0).clip(aoi);
+  var gswN = gsw.divide(100).clamp(0,1);
+
+  // 2. CHIRPS
+  var precip  = ee.ImageCollection('UCSB-CHG/CHIRPS/DAILY')
+                  .filterBounds(aoi).filterDate('2023-01-01','2024-01-01')
+                  .select('precipitation').sum().unmask(600).clip(aoi);
+  var precipN = precip.divide(1200).clamp(0,1);
+
+  // 3. DEM + TWI
+  var demG    = ee.Image('USGS/SRTMGL1_003').unmask(0);
+  var dem     = demG.select('elevation').clip(aoi);
+  var slope   = ee.Terrain.slope(demG).unmask(1).clip(aoi);
+  var flowAcc = dem.reduceNeighborhood({reducer:ee.Reducer.sum(), kernel:ee.Kernel.circle(5)}).unmask(0);
+  var twiN    = flowAcc.divide(slope.add(1)).log().unitScale(-2,10).clamp(0,1);
+
+  // 4. Sand
+  var sand  = ee.Image('OpenLandMap/SOL/SOL_SAND-WFRACTION_USDA-3A1A1A_M/v02').select('b0').unmask(40).clip(aoi);
+  var sandN = sand.divide(100).clamp(0,1);
+
+  // 5. LULC
+  var lulc  = ee.Image('ESA/WorldCover/v200/2021').select('Map').unmask(30).clip(aoi);
+  var lulcW = ee.Image.constant(0.5)
+    .where(lulc.eq(10),0.8).where(lulc.eq(20),0.7).where(lulc.eq(30),0.6)
+    .where(lulc.eq(40),0.5).where(lulc.eq(50),0.1).where(lulc.eq(60),0.2)
+    .where(lulc.eq(70),0.0).where(lulc.eq(80),1.0).where(lulc.eq(90),0.9)
+    .where(lulc.eq(95),0.8).where(lulc.eq(100),0.4).clip(aoi);
+
+  var drainN = gswN.multiply(-1).add(1);
+
+  // GWPZ composite
+  var gwpz = gswN.multiply(0.25)
+    .add(precipN.multiply(0.20))
+    .add(twiN.multiply(0.20))
+    .add(sandN.multiply(0.15))
+    .add(lulcW.multiply(0.10))
+    .add(drainN.multiply(0.10))
+    .clamp(0,1).rename('GWPZ');
+
+  // WTD
+  var elevStats = dem.reduceRegion({reducer:ee.Reducer.minMax(),geometry:aoi,scale:30,maxPixels:1e9,bestEffort:true});
+  var minE  = ee.Number(elevStats.get('elevation_min'));
+  var rngE  = ee.Number(elevStats.get('elevation_max')).subtract(minE).max(1);
+  var elevN = dem.subtract(minE).divide(rngE).clamp(0,1);
+  var wtd   = ee.Image.constant(100).subtract(gwpz.multiply(92)).add(elevN.multiply(15)).clamp(8,100).rename('WTD');
+
+  // ── Get map tiles for GWPZ and WTD then add to Leaflet ────────
+  setLoaderMsg('Fetching map tiles…');
+
+  gwpz.getMap({min:0, max:1, palette:['fff7bc','41b6c4','0c2c84']}, function(mapId, err) {
+    if (err) { setSt('GWPZ tile error: ' + err, 'e'); hideLoader(); return; }
+
+    var tileUrl = 'https://earthengine.googleapis.com/v1/' + mapId.mapid + '/tiles/{z}/{x}/{y}';
+    gwpzLayer = L.tileLayer(tileUrl, {opacity:0.7, attribution:'GEE'});
+    gwpzLayer.addTo(map);
+
+    wtd.getMap({min:8, max:100, palette:['2c7bb6','ffffbf','d7191c']}, function(mapId2, err2) {
+      if (err2) { setSt('WTD tile error: ' + err2, 'e'); hideLoader(); return; }
+
+      var tileUrl2 = 'https://earthengine.googleapis.com/v1/' + mapId2.mapid + '/tiles/{z}/{x}/{y}';
+      wtdLayer = L.tileLayer(tileUrl2, {opacity:0.6, attribution:'GEE'});
+      wtdLayer.addTo(map);
+
+      setLoaderMsg('Sampling candidate sites…');
+      sampleSites(gwpz, wtd, aoi);
+    });
+  });
 }
-function renderResults(sites) {
+
+// ── Sample top drilling sites ──────────────────────────────────
+function sampleSites(gwpz, wtd, aoi) {
+  ee.Dictionary({
+    centroid: aoi.centroid({maxError:1}),
+    bounds:   aoi.bounds({maxError:1})
+  }).evaluate(function(result) {
+    if (!result) { setSt('Could not evaluate AOI bounds.', 'e'); hideLoader(); return; }
+
+    var cLon = result.centroid.coordinates[0];
+    var cLat = result.centroid.coordinates[1];
+    var ring = result.bounds.coordinates[0];
+    var xmin = ring[0][0], ymin = ring[0][1];
+    var xmax = ring[2][0], ymax = ring[2][1];
+    var STEP = Math.max(Math.max(xmax-xmin, ymax-ymin)/10, 0.000005);
+
+    var pts = [];
+    for (var x = xmin; x <= xmax + STEP*0.5; x += STEP)
+      for (var y = ymin; y <= ymax + STEP*0.5; y += STEP)
+        pts.push(ee.Feature(ee.Geometry.Point([x,y])));
+    pts.push(ee.Feature(ee.Geometry.Point([cLon, cLat])));
+
+    var grid      = ee.FeatureCollection(pts).filterBounds(aoi);
+    var imgStack  = gwpz.addBands(wtd).addBands(ee.Image.pixelLonLat());
+    var scale     = Math.min(Math.max(STEP*111320*0.5, 30), 500);
+
+    var sampled = imgStack.reduceRegions({
+      collection: grid, reducer: ee.Reducer.first(), scale: scale
+    }).filter(ee.Filter.notNull(['GWPZ']));
+
+    sampled.sort('GWPZ', false).limit(3).evaluate(function(fc, err) {
+      hideLoader();
+      if (err || !fc) {
+        // Fallback: AOI mean
+        gwpz.addBands(wtd).reduceRegion({
+          reducer:ee.Reducer.mean(),geometry:aoi,scale:30,maxPixels:1e9,bestEffort:true
+        }).evaluate(function(m){
+          var g = (m && m.GWPZ != null) ? m.GWPZ : 0.4;
+          var w = (m && m.WTD  != null) ? m.WTD  : 50;
+          showSites([{lon:cLon,lat:cLat,gwpz:g,depth:w}], aoi);
+        });
+        return;
+      }
+
+      var sites = (fc.features || []).map(function(f){
+        return {
+          lon:   f.properties.longitude,
+          lat:   f.properties.latitude,
+          gwpz:  f.properties.GWPZ,
+          depth: f.properties.WTD
+        };
+      });
+
+      if (sites.length === 0) sites = [{lon:cLon,lat:cLat,gwpz:0.4,depth:50}];
+      showSites(sites, aoi);
+    });
+  });
+}
+
+// ── Display sites on map + sidebar ────────────────────────────
+function showSites(sites, aoi) {
+  // Fit map to AOI
+  aoi.bounds({maxError:1}).evaluate(function(b){
+    if (b) {
+      var r = b.coordinates[0];
+      map.fitBounds([[r[0][1],r[0][0]],[r[2][1],r[2][0]]], {padding:[30,30]});
+    }
+  });
+
+  // Red circle markers
+  sites.forEach(function(s, i){
+    var m = L.circleMarker([s.lat, s.lon], {
+      radius:8, fillColor:'#ff0000', color:'#fff',
+      weight:2, opacity:1, fillOpacity:0.95
+    }).addTo(map);
+    m.bindPopup(
+      '<b>Site '+(i+1)+'</b><br>' +
+      'Lon: '+Number(s.lon).toFixed(5)+'<br>' +
+      'Lat: '+Number(s.lat).toFixed(5)+'<br>' +
+      'GWPZ: '+Number(s.gwpz).toFixed(3)+' / 1.0<br>' +
+      'Depth: '+Number(s.depth).toFixed(1)+' m'
+    );
+    siteMarkers.push(m);
+  });
+
+  renderResults(sites);
+  setSt('Done — ' + sites.length + ' sites found.', '');
+}
+
+// ── Sidebar result cards ───────────────────────────────────────
+function qual(g){
+  return g>=0.65 ? {l:'High',    c:'qh'}
+       : g>=0.40 ? {l:'Moderate',c:'qm'}
+       :           {l:'Low',     c:'ql'};
+}
+function renderResults(sites){
   var rw = document.getElementById('rw');
   var rb = document.getElementById('rb');
   rb.innerHTML = '';
-  sites.forEach(function(s, i) {
+  sites.forEach(function(s,i){
     var q  = qual(s.gwpz);
-    var pc = Math.round(s.gwpz * 100);
+    var pc = Math.round(s.gwpz*100);
     rb.insertAdjacentHTML('beforeend',
       '<div class="sc">'+
         '<div class="sch">'+
           '<span class="sn">Site '+(i+1)+'</span>'+
-          '<span class="sb2 '+q.c+'">'+q.l+'</span>'+
+          '<span class="sbg '+q.c+'">'+q.l+'</span>'+
         '</div>'+
         '<div class="scb">'+
-          '<div class="co">📍 '+Number(s.lon).toFixed(6)+',  '+Number(s.lat).toFixed(6)+'</div>'+
+          '<div class="coo">📍 '+Number(s.lon).toFixed(6)+',  '+Number(s.lat).toFixed(6)+'</div>'+
           '<div class="mr">'+
             '<div class="mb"><div class="ml">GWPZ</div>'+
               '<div class="mv">'+Number(s.gwpz).toFixed(3)+'<span class="mu"> /1.0</span></div>'+
@@ -417,11 +670,24 @@ function renderResults(sites) {
       '</div>'
     );
   });
-  rw.style.display = 'block';
+  rw.style.display='block';
 }
 
-/* ── Enter key zooms ────────────────────────────────────────────── */
-document.getElementById('ci').addEventListener('keydown', function(e){ if(e.key==='Enter') doZoom(); });
+// ── Helpers ────────────────────────────────────────────────────
+function setSt(msg, type){
+  document.getElementById('st').textContent = msg;
+  var d = document.getElementById('sd');
+  d.className = 'dot' + (type==='w'?'  w':type==='e'?' e':type==='i'?' i':'');
+}
+function showLoader(msg){ document.getElementById('lm').textContent=msg||'Loading…'; document.getElementById('ld').classList.add('on'); }
+function hideLoader(){ document.getElementById('ld').classList.remove('on'); }
+function setLoaderMsg(m){ document.getElementById('lm').textContent=m; }
+
+// ── Enter key on coord input ────────────────────────────────────
+document.getElementById('ci').addEventListener('keydown',function(e){if(e.key==='Enter')doZoom();});
+
+// ── Boot ────────────────────────────────────────────────────────
+initMap();
 </script>
 </body>
 </html>
