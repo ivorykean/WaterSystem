@@ -38,7 +38,7 @@
   --green: #00c853;
   --amber: #ffab00;
   --red:   #ff1744;
-  --sw:    290px;
+  --sw:    320px;
   --mono:  'IBM Plex Mono', monospace;
   --sans:  'DM Sans', sans-serif;
 }
@@ -154,8 +154,12 @@ html,body{width:100%;height:100%;overflow:hidden;font-family:var(--sans);backgro
 .bg{background:linear-gradient(135deg,#1b5e20,#2e7d32);color:#fff;
   box-shadow:0 3px 10px rgba(0,150,0,0.3)}
 .bg:hover:not(:disabled){background:linear-gradient(135deg,#2e7d32,#388e3c)}
+.bgold{background:linear-gradient(135deg,#0d47a1,#1565c0);color:#fff;font-weight:700;
+  box-shadow:0 3px 14px rgba(21,101,192,0.35)}
+.btn-row{display:flex;gap:6px;padding:0 14px;margin-bottom:6px}
+.btn-row .btn{flex:1;margin:0}
 
-/* ── Hint box ──────────────────────────────────────────── */
+/* ── Hint ──────────────────────────────────────────────── */
 .hint{margin:0 14px 10px;padding:9px 11px;
   background:rgba(21,101,192,0.12);
   border:1px solid rgba(187,222,251,0.14);border-radius:7px;
@@ -164,6 +168,35 @@ html,body{width:100%;height:100%;overflow:hidden;font-family:var(--sans);backgro
 
 /* ── Divider ───────────────────────────────────────────── */
 .dv{height:1px;background:rgba(187,222,251,0.08);margin:4px 14px 2px}
+
+/* ── Layer toggles ─────────────────────────────────────── */
+.layer-list{padding:0 14px 6px;display:flex;flex-direction:column;gap:5px}
+.layer-row{display:flex;align-items:center;justify-content:space-between;
+  padding:7px 10px;border-radius:6px;background:rgba(255,255,255,0.04);
+  border:1px solid rgba(187,222,251,0.1)}
+.layer-info{display:flex;align-items:center;gap:8px;flex:1}
+.layer-swatch{width:14px;height:14px;border-radius:3px;flex-shrink:0}
+.layer-name{font-size:10px;color:var(--bpl)}
+.layer-controls{display:flex;align-items:center;gap:8px}
+.opacity-slider{width:52px;height:3px;accent-color:var(--blue3);cursor:pointer}
+/* toggle switch */
+.switch{position:relative;display:inline-block;width:28px;height:16px;flex-shrink:0}
+.switch input{opacity:0;width:0;height:0}
+.slider-sw{position:absolute;inset:0;background:rgba(255,255,255,0.15);
+  border-radius:16px;cursor:pointer;transition:.2s}
+.slider-sw:before{content:'';position:absolute;height:12px;width:12px;left:2px;bottom:2px;
+  background:var(--g2);border-radius:50%;transition:.2s}
+input:checked + .slider-sw{background:var(--blue3)}
+input:checked + .slider-sw:before{transform:translateX(12px);background:var(--navy)}
+
+/* ── Basemap selector ──────────────────────────────────── */
+.basemap-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:0 14px 8px}
+.bm-btn{padding:8px 6px;border-radius:6px;border:1.5px solid rgba(187,222,251,0.15);
+  background:rgba(255,255,255,0.04);cursor:pointer;text-align:center;
+  font-family:var(--mono);font-size:9px;color:var(--g2);transition:all .15s}
+.bm-btn:hover{border-color:var(--blue3);color:var(--blue3)}
+.bm-btn.active{border-color:var(--blue3);background:rgba(66,165,245,0.12);color:var(--blue3)}
+.bm-thumb{font-size:18px;display:block;margin-bottom:3px}
 
 /* ── Results ───────────────────────────────────────────── */
 #rw{display:none}
@@ -189,12 +222,21 @@ html,body{width:100%;height:100%;overflow:hidden;font-family:var(--sans);backgro
 .bf{height:100%;background:linear-gradient(90deg,var(--blue3),var(--blue));
   border-radius:2px;transition:width .7s cubic-bezier(.4,0,.2,1)}
 
-/* ── Legend ────────────────────────────────────────────── */
-.ramp{height:8px;margin:5px 14px 2px;border-radius:4px}
-.rl{display:flex;justify-content:space-between;
-  font-family:var(--mono);font-size:8px;color:var(--g2);padding:2px 14px 0}
-.li{display:flex;align-items:center;gap:8px;padding:3px 14px;font-size:10px;color:var(--bpl)}
-.ls{width:12px;height:12px;border-radius:2px;flex-shrink:0}
+/* ── Map legend overlay ────────────────────────────────── */
+#map-legend{
+  position:absolute;bottom:30px;right:12px;z-index:400;
+  background:rgba(10,31,60,0.9);backdrop-filter:blur(8px);
+  border:1px solid rgba(187,222,251,0.25);border-radius:10px;
+  padding:12px 14px;min-width:200px;display:none}
+#map-legend h4{font-family:var(--mono);font-size:9px;font-weight:700;
+  color:var(--blue3);letter-spacing:.12em;text-transform:uppercase;margin-bottom:8px}
+.leg-ramp{height:12px;border-radius:4px;margin-bottom:4px}
+.leg-labels{display:flex;justify-content:space-between;
+  font-family:var(--mono);font-size:8px;color:var(--g2);margin-bottom:10px}
+.leg-item{display:flex;align-items:center;gap:7px;font-size:9px;color:var(--bpl);margin-bottom:4px}
+.leg-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.leg-note{font-size:8px;color:var(--g2);margin-top:6px;line-height:1.5;
+  border-top:1px solid rgba(187,222,251,0.1);padding-top:6px}
 
 /* ── About ─────────────────────────────────────────────── */
 .ab{margin:0 14px 10px;padding:10px 12px;
@@ -221,7 +263,7 @@ html,body{width:100%;height:100%;overflow:hidden;font-family:var(--sans);backgro
 </head>
 <body>
 
-<!-- Auth screen (shown until EE initialised) -->
+<!-- Auth screen -->
 <div id="auth-screen">
   <div class="auth-box">
     <div class="drop"></div>
@@ -231,11 +273,11 @@ html,body{width:100%;height:100%;overflow:hidden;font-family:var(--sans);backgro
       Sign in with your Google account to continue.<br><br>
       <strong style="color:var(--bpl)">You need an authorised Earth Engine account.</strong>
     </p>
-    <button class="btn bp" style="width:100%;margin:0" onclick="doAuth()">
+    <button class="btn bgold" style="width:100%;margin:0" onclick="doAuth()">
       🔑 &nbsp;Sign in with Google
     </button>
     <p style="margin-top:12px;font-size:9px;color:var(--g2)">
-      Replace <code style="color:var(--blue3)">YOUR_CLIENT_ID</code> in the script
+      Replace <code style="color:var(--blue3)">CLIENT_ID</code> in the script
       with your OAuth 2.0 Client ID from Google Cloud Console.
     </p>
   </div>
@@ -275,8 +317,8 @@ html,body{width:100%;height:100%;overflow:hidden;font-family:var(--sans);backgro
       <!-- 02 Draw -->
       <div class="sh">02 · Draw AOI</div>
       <div class="hint">
-        Click <strong>Start Drawing</strong> below, then click on the map to place
-        polygon vertices. <strong>Click the first point</strong> to close the shape.
+        Click <strong>Start Drawing</strong>, place polygon vertices on the map,
+        click the first point to close the shape.
       </div>
       <button class="btn bg"  id="btn-draw"  onclick="startDraw()"  disabled>✏ &nbsp;Start Drawing Polygon</button>
       <button class="btn br2" id="btn-clear" onclick="doClear()"    disabled>✕ &nbsp;Clear Polygon</button>
@@ -289,45 +331,142 @@ html,body{width:100%;height:100%;overflow:hidden;font-family:var(--sans);backgro
 
       <div class="dv"></div>
 
-      <!-- Results -->
-      <div id="rw">
-        <div class="sh">Results</div>
-        <div id="rb"></div>
-        <div class="dv"></div>
-      </div>
-
-      <!-- Legend -->
-      <div class="sh">Legend</div>
-      <div style="padding:0 14px 3px;font-size:9px;color:var(--g2);
-                  letter-spacing:.08em;text-transform:uppercase">Groundwater Potential (GWPZ)</div>
-      <div class="ramp" style="background:linear-gradient(90deg,#fff7bc,#41b6c4,#0c2c84)"></div>
-      <div class="rl"><span>Low</span><span>Medium</span><span>High</span></div>
-      <div style="padding:8px 14px 3px;font-size:9px;color:var(--g2);
-                  letter-spacing:.08em;text-transform:uppercase">Water Table Depth</div>
-      <div class="ramp" style="background:linear-gradient(90deg,#2c7bb6,#ffffbf,#d7191c)"></div>
-      <div class="rl"><span>Shallow</span><span>~50 m</span><span>100 m</span></div>
-      <div style="height:5px"></div>
-      <div class="li">
-        <div class="ls" style="background:#ff0000;border-radius:50%;
-             box-shadow:0 0 6px rgba(255,0,0,.5)"></div>
-        Top drilling sites
+      <!-- Layer toggles -->
+      <div class="sh">Layer Visibility</div>
+      <div class="layer-list" id="layer-list">
+        <div class="layer-row" id="lr-gwpz" style="display:none">
+          <div class="layer-info">
+            <div class="layer-swatch" style="background:linear-gradient(90deg,#fff7bc,#0c2c84)"></div>
+            <span class="layer-name">GWPZ (Potential)</span>
+          </div>
+          <div class="layer-controls">
+            <input type="range" class="opacity-slider" min="0" max="100" value="70"
+              oninput="setLayerOpacity('gwpz', this.value)">
+            <label class="switch"><input type="checkbox" checked
+              onchange="toggleLayer('gwpz', this.checked)"><span class="slider-sw"></span></label>
+          </div>
+        </div>
+        <div class="layer-row" id="lr-wtd" style="display:none">
+          <div class="layer-info">
+            <div class="layer-swatch" style="background:linear-gradient(90deg,#2c7bb6,#d7191c)"></div>
+            <span class="layer-name">Water Table Depth</span>
+          </div>
+          <div class="layer-controls">
+            <input type="range" class="opacity-slider" min="0" max="100" value="60"
+              oninput="setLayerOpacity('wtd', this.value)">
+            <label class="switch"><input type="checkbox" checked
+              onchange="toggleLayer('wtd', this.checked)"><span class="slider-sw"></span></label>
+          </div>
+        </div>
+        <div class="layer-row" id="lr-gsw" style="display:none">
+          <div class="layer-info">
+            <div class="layer-swatch" style="background:linear-gradient(90deg,#023858,#a6bddb)"></div>
+            <span class="layer-name">Surface Water Occurrence</span>
+          </div>
+          <div class="layer-controls">
+            <input type="range" class="opacity-slider" min="0" max="100" value="0"
+              oninput="setLayerOpacity('gsw', this.value)">
+            <label class="switch"><input type="checkbox"
+              onchange="toggleLayer('gsw', this.checked)"><span class="slider-sw"></span></label>
+          </div>
+        </div>
+        <div class="layer-row" id="lr-precip" style="display:none">
+          <div class="layer-info">
+            <div class="layer-swatch" style="background:linear-gradient(90deg,#ffffcc,#253494)"></div>
+            <span class="layer-name">Annual Precipitation</span>
+          </div>
+          <div class="layer-controls">
+            <input type="range" class="opacity-slider" min="0" max="100" value="0"
+              oninput="setLayerOpacity('precip', this.value)">
+            <label class="switch"><input type="checkbox"
+              onchange="toggleLayer('precip', this.checked)"><span class="slider-sw"></span></label>
+          </div>
+        </div>
+        <div class="layer-row" id="lr-twi" style="display:none">
+          <div class="layer-info">
+            <div class="layer-swatch" style="background:linear-gradient(90deg,#e5f5e0,#00441b)"></div>
+            <span class="layer-name">Topographic Wetness</span>
+          </div>
+          <div class="layer-controls">
+            <input type="range" class="opacity-slider" min="0" max="100" value="0"
+              oninput="setLayerOpacity('twi', this.value)">
+            <label class="switch"><input type="checkbox"
+              onchange="toggleLayer('twi', this.checked)"><span class="slider-sw"></span></label>
+          </div>
+        </div>
+        <div class="layer-row" id="lr-aoi" style="display:none">
+          <div class="layer-info">
+            <div class="layer-swatch" style="background:transparent;border:2px solid var(--blue3)"></div>
+            <span class="layer-name">AOI Boundary</span>
+          </div>
+          <div class="layer-controls">
+            <label class="switch"><input type="checkbox" checked
+              onchange="toggleAoiLayer(this.checked)"><span class="slider-sw"></span></label>
+          </div>
+        </div>
       </div>
 
       <div class="dv"></div>
 
+      <!-- Basemap -->
+      <div class="sh">Basemap</div>
+      <div class="basemap-grid">
+        <div class="bm-btn active" onclick="setBasemap('satellite')" id="bm-satellite">
+          <span class="bm-thumb">🛰️</span>Satellite
+        </div>
+        <div class="bm-btn" onclick="setBasemap('hybrid')" id="bm-hybrid">
+          <span class="bm-thumb">🗺️</span>Hybrid
+        </div>
+        <div class="bm-btn" onclick="setBasemap('terrain')" id="bm-terrain">
+          <span class="bm-thumb">🏔️</span>Terrain
+        </div>
+        <div class="bm-btn" onclick="setBasemap('dark')" id="bm-dark">
+          <span class="bm-thumb">🌑</span>Dark
+        </div>
+      </div>
+
+      <div class="dv"></div>
+
+      <!-- Export -->
+      <div class="sh">Export</div>
+      <div class="btn-row">
+        <button class="btn bo" id="export-tiff" onclick="exportRaster()" disabled>📥 GeoTIFF</button>
+        <button class="btn bo" id="export-shp"  onclick="exportShp()"   disabled>📁 Shapefile</button>
+      </div>
+
+      <div class="dv"></div>
+
+      <!-- Results -->
+      <div id="rw">
+        <div class="sh">Drilling Sites</div>
+        <div id="rb"></div>
+        <div class="dv"></div>
+      </div>
+
       <!-- About -->
-      <div class="sh">About</div>
+      <div class="sh">About · Methods</div>
       <div class="ab">
         <div class="kv"><span class="k">org</span><span class="v">Comp Tech Solutions</span></div>
         <div class="kv"><span class="k">loc</span><span class="v">Mt Pleasant, Harare, ZW</span></div>
         <div class="kv"><span class="k">tel</span><span class="v"><a href="tel:+263777802434">+263 777 802 434</a></span></div>
         <div class="kv"><span class="k">web</span><span class="v"><a href="https://ctechs.onrender.com" target="_blank">ctechs.onrender.com</a></span></div>
-        <div style="height:7px"></div>
-        Fuses <strong style="color:var(--bpl)">JRC · CHIRPS · SRTM · OpenLandMap · ESA WorldCover</strong>
-        into a weighted GWPZ index to recommend optimal borehole locations.
-        <div style="height:5px"></div>
-        <em style="font-size:9px">Depth estimates are model-based (max 100 m).
-        Validate with local borehole records.</em>
+        <div style="height:8px"></div>
+        <strong style="color:var(--bpl)">Data Layers Used:</strong><br>
+        — <em>JRC Global Surface Water</em> occurrence<br>
+        — <em>CHIRPS</em> annual precipitation<br>
+        — <em>SRTM</em> derived Topographic Wetness Index<br>
+        — <em>OpenLandMap</em> sand fraction<br>
+        — <em>ESA WorldCover</em> land cover classes<br>
+        — <em>Geomorphon</em> drainage proxy<br>
+        <div style="height:6px"></div>
+        Weighted overlay generates the Groundwater Potential Zone (0–1).
+        Water table depth is estimated using a conceptual model (max 100 m).
+        <div style="height:4px"></div>
+        <em style="font-size:9px;color:var(--g2)">
+          Depth estimates require local borehole calibration.
+          Results are indicative — ground geophysics and test drilling are
+          recommended before any development commitment.
+        </em>
       </div>
 
     </div>
@@ -336,6 +475,18 @@ html,body{width:100%;height:100%;overflow:hidden;font-family:var(--sans);backgro
   <!-- ══ MAP PANE ════════════════════════════════════════ -->
   <div id="mp">
     <div id="map"></div>
+
+    <!-- Map legend overlay -->
+    <div id="map-legend">
+      <h4>Groundwater Potential</h4>
+      <div class="leg-ramp" style="background:linear-gradient(90deg,#fff7bc,#41b6c4,#0c2c84)"></div>
+      <div class="leg-labels"><span>Low</span><span>Medium</span><span>High</span></div>
+      <div class="leg-item"><div class="leg-dot" style="background:#ff0000;box-shadow:0 0 6px #ff0000"></div>Top drilling site</div>
+      <div class="leg-item"><div class="leg-dot" style="background:var(--blue3);border:1.5px solid var(--blue3)"></div>AOI boundary</div>
+      <div class="leg-note" id="leg-note">GWPZ composite · JRC · CHIRPS · SRTM<br>Sampled top sites (500 m separation)</div>
+    </div>
+
+    <!-- Loader -->
     <div id="ld">
       <div class="sp"></div>
       <div class="lm" id="lm">Running analysis…</div>
@@ -346,169 +497,249 @@ html,body{width:100%;height:100%;overflow:hidden;font-family:var(--sans);backgro
 <script>
 // ═══════════════════════════════════════════════════════════════
 // CONFIG — replace with your own OAuth 2.0 Client ID
-// Get one at: console.cloud.google.com → APIs & Services → Credentials
 // ═══════════════════════════════════════════════════════════════
 var CLIENT_ID = '86036402642-p5e70p3089bob0tuiefb10bhghjv1k90.apps.googleusercontent.com';
 
 // ── State ──────────────────────────────────────────────────────
 var map, drawnItems, drawControl, drawingEnabled = false;
 var eeReady = false;
-var gwpzLayer = null, wtdLayer = null, siteMarkers = [];
+var eeLayers   = {};       // {gwpz, wtd, gsw, precip, twi}
+var leafLayers = {};       // Leaflet tile layers keyed same
+var aoiOutline = null;
+var siteMarkers = [];
+var currentGwpzImg = null, currentWtdImg = null, currentPointsFC = null, currentAoi = null;
+var baseLayers = {};       // basemap tile layers
+var activeBasemap = 'satellite';
 
-// ── Leaflet map init ───────────────────────────────────────────
+// Basemap definitions
+var BASEMAPS = {
+  satellite: {
+    tiles: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+    attr: 'Esri World Imagery',
+    label: 'Satellite'
+  },
+  hybrid: {
+    tiles: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+    attr: 'Esri',
+    label: 'Hybrid',
+    labels: 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager_only_labels/{z}/{x}/{y}{r}.png'
+  },
+  terrain: {
+    tiles: 'https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',
+    attr: '© OpenTopoMap',
+    label: 'Terrain'
+  },
+  dark: {
+    tiles: 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',
+    attr: '© CartoDB',
+    label: 'Dark'
+  }
+};
+
+// ── Init map ───────────────────────────────────────────────────
 function initMap() {
   map = L.map('map', {zoomControl: true}).setView([-17.9318, 31.1066], 9);
+  applyBasemap('satellite');
 
-  // Satellite basemap (Google via proxy-free tile)
-  L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
-    attribution: 'Tiles © Esri &mdash; Source: Esri, USGS, NOAA',
-    maxZoom: 19
-  }).addTo(map);
-
-  // Hybrid labels on top
-  L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager_only_labels/{z}/{x}/{y}{r}.png', {
-    attribution: '© CartoDB',
-    subdomains: 'abcd', maxZoom: 19, opacity: 0.8
-  }).addTo(map);
-
-  // Drawing layer
   drawnItems = new L.FeatureGroup();
   map.addLayer(drawnItems);
 
   drawControl = new L.Control.Draw({
     draw: {
-      polygon:   {shapeOptions: {color:'#42a5f5', fillOpacity:0.15}},
-      polyline:  false, rectangle: false,
-      circle:    false, marker:    false, circlemarker: false
+      polygon:    {shapeOptions: {color:'#42a5f5', fillOpacity:0.08, weight:2}},
+      polyline:   false, rectangle: false,
+      circle:     false, marker:    false, circlemarker: false
     },
-    edit: { featureGroup: drawnItems }
+    edit: {featureGroup: drawnItems}
   });
 
-  // Capture drawn polygon
   map.on(L.Draw.Event.CREATED, function(e) {
     drawnItems.clearLayers();
     drawnItems.addLayer(e.layer);
-    setSt('Polygon drawn. Click Run Analysis.', '');
+    setSt('Polygon drawn — click Run Analysis.', '');
     drawingEnabled = false;
   });
 }
 
+// ── Basemap switcher ───────────────────────────────────────────
+var labelLayer = null;
+function applyBasemap(key) {
+  if (baseLayers.base) map.removeLayer(baseLayers.base);
+  if (labelLayer) { map.removeLayer(labelLayer); labelLayer = null; }
+
+  var bm = BASEMAPS[key];
+  baseLayers.base = L.tileLayer(bm.tiles, {attribution: bm.attr, maxZoom: 19}).addTo(map);
+  if (bm.labels) {
+    labelLayer = L.tileLayer(bm.labels, {subdomains:'abcd', maxZoom:19, opacity:0.85}).addTo(map);
+  }
+
+  // Re-add EE layers on top
+  Object.keys(leafLayers).forEach(function(k) {
+    if (leafLayers[k] && map.hasLayer(leafLayers[k])) {
+      leafLayers[k].remove();
+      leafLayers[k].addTo(map);
+    }
+  });
+  if (aoiOutline && map.hasLayer(aoiOutline)) {
+    aoiOutline.remove(); aoiOutline.addTo(map);
+  }
+
+  document.querySelectorAll('.bm-btn').forEach(function(b) { b.classList.remove('active'); });
+  var el = document.getElementById('bm-' + key);
+  if (el) el.classList.add('active');
+  activeBasemap = key;
+}
+function setBasemap(key) { applyBasemap(key); }
+
 // ── Auth ───────────────────────────────────────────────────────
 function doAuth() {
-  setSt('Opening Google sign-in…', 'i');
-  ee.data.authenticateViaOauth(
-    CLIENT_ID,
-    onEEReady,
-    function(err) { setSt('Auth error: ' + err, 'e'); },
-    null,
-    function() { ee.data.authenticateViaPopup(onEEReady); }
-  );
+  setSt('Opening Google sign-in…','i');
+  ee.data.authenticateViaOauth(CLIENT_ID, onEEReady,
+    function(e){ setSt('Auth error: '+e,'e'); }, null,
+    function(){ ee.data.authenticateViaPopup(onEEReady); });
 }
-
 function onEEReady() {
   ee.initialize(null, null, function() {
     eeReady = true;
     document.getElementById('auth-screen').style.display = 'none';
-    setSt('Earth Engine ready.', '');
+    setSt('Earth Engine ready.','');
     enableButtons(true);
-  }, function(err) {
-    setSt('EE init error: ' + err, 'e');
-  });
+  }, function(e){ setSt('EE init error: '+e,'e'); });
 }
-
 function enableButtons(on) {
   ['btn-zoom','btn-draw','btn-clear','btn-run'].forEach(function(id){
     document.getElementById(id).disabled = !on;
   });
 }
 
-// ── Step 1: Zoom ───────────────────────────────────────────────
+// ── Navigate ───────────────────────────────────────────────────
 function doZoom() {
   var p = document.getElementById('ci').value.split(',')
             .map(function(s){ return parseFloat(s.trim()); });
-  if (p.length < 2 || isNaN(p[0]) || isNaN(p[1])) {
-    setSt('Invalid coordinates — use Lon, Lat', 'w'); return;
-  }
+  if (p.length<2||isNaN(p[0])||isNaN(p[1])) { setSt('Invalid coords — use Lon, Lat','w'); return; }
   map.setView([p[1], p[0]], 13);
-  setSt('Zoomed to ' + p[0].toFixed(4) + ', ' + p[1].toFixed(4), '');
+  setSt('Zoomed to '+p[0].toFixed(4)+', '+p[1].toFixed(4),'');
 }
 
-// ── Step 2: Draw / Clear ───────────────────────────────────────
+// ── Draw / Clear ───────────────────────────────────────────────
 function startDraw() {
   if (!drawingEnabled) {
     map.addControl(drawControl);
     new L.Draw.Polygon(map, drawControl.options.draw.polygon).enable();
     drawingEnabled = true;
-    setSt('Drawing — click map to place vertices, click first point to close.', 'i');
+    setSt('Click map to place vertices — click first point to close.','i');
   }
 }
 
 function doClear() {
   drawnItems.clearLayers();
-  clearMapLayers();
+  clearAllLayers();
   document.getElementById('rw').style.display = 'none';
   document.getElementById('rb').innerHTML = '';
-  setSt('Polygon cleared — draw a new AOI.', '');
+  document.getElementById('map-legend').style.display = 'none';
+  ['lr-gwpz','lr-wtd','lr-gsw','lr-precip','lr-twi','lr-aoi'].forEach(function(id){
+    document.getElementById(id).style.display = 'none';
+  });
+  document.getElementById('export-tiff').disabled = true;
+  document.getElementById('export-shp').disabled  = true;
+  currentAoi = null; currentGwpzImg = null; currentWtdImg = null; currentPointsFC = null;
+  setSt('Polygon cleared.','');
 }
 
-function clearMapLayers() {
-  if (gwpzLayer) { map.removeLayer(gwpzLayer); gwpzLayer = null; }
-  if (wtdLayer)  { map.removeLayer(wtdLayer);  wtdLayer  = null; }
+function clearAllLayers() {
+  Object.keys(leafLayers).forEach(function(k) {
+    if (leafLayers[k]) { map.removeLayer(leafLayers[k]); leafLayers[k] = null; }
+  });
   siteMarkers.forEach(function(m){ map.removeLayer(m); });
   siteMarkers = [];
+  if (aoiOutline) { map.removeLayer(aoiOutline); aoiOutline = null; }
 }
 
-// ── Step 3: Run Analysis ───────────────────────────────────────
+// ── Layer toggles ──────────────────────────────────────────────
+function toggleLayer(key, visible) {
+  if (!leafLayers[key]) return;
+  if (visible) leafLayers[key].addTo(map);
+  else          map.removeLayer(leafLayers[key]);
+}
+function setLayerOpacity(key, val) {
+  if (leafLayers[key]) leafLayers[key].setOpacity(val/100);
+}
+function toggleAoiLayer(visible) {
+  if (!aoiOutline) return;
+  if (visible) aoiOutline.addTo(map); else map.removeLayer(aoiOutline);
+}
+
+// ── Add EE tile layer ──────────────────────────────────────────
+function addEELayer(key, eeImage, visParams, opacity, callback) {
+  eeImage.getMap(visParams, function(mapId, err) {
+    if (err) { console.warn('Layer error ['+key+']:', err); if(callback) callback(null); return; }
+    var url = 'https://earthengine.googleapis.com/v1/'+mapId.mapid+'/tiles/{z}/{x}/{y}';
+    if (leafLayers[key]) map.removeLayer(leafLayers[key]);
+    leafLayers[key] = L.tileLayer(url, {opacity: opacity, attribution:'GEE'});
+    leafLayers[key].addTo(map);
+    if (callback) callback(true);
+  });
+}
+
+// ═══════════════════════════════════════════════════════════════
+// CORE ANALYSIS
+// ═══════════════════════════════════════════════════════════════
 function doRun() {
-  if (!eeReady) { setSt('Earth Engine not ready yet.', 'w'); return; }
+  if (!eeReady) { setSt('Earth Engine not ready.','w'); return; }
   var layers = drawnItems.getLayers();
-  if (layers.length === 0) { setSt('Draw a polygon first.', 'w'); return; }
+  if (layers.length === 0) { setSt('Draw a polygon first.','w'); return; }
 
   var latlngs = layers[0].getLatLngs()[0];
   var coords  = latlngs.map(function(ll){ return [ll.lng, ll.lat]; });
-  // Close the ring
   coords.push(coords[0]);
-
   var aoi = ee.Geometry.Polygon([coords]);
-  clearMapLayers();
-  showLoader('Building input layers…');
-  setSt('Running analysis…', 'i');
+  currentAoi = aoi;
 
-  runGWPZ(aoi);
-}
+  clearAllLayers();
+  document.getElementById('rw').style.display = 'none';
+  document.getElementById('rb').innerHTML = '';
+  document.getElementById('map-legend').style.display = 'none';
 
-// ── EE Analysis ───────────────────────────────────────────────
-function runGWPZ(aoi) {
+  // Draw AOI outline
+  aoiOutline = L.geoJSON({type:'Feature',geometry:{type:'Polygon',coordinates:[coords]}}, {
+    style:{color:'#42a5f5', weight:2, fillOpacity:0, dashArray:'6 4'}
+  }).addTo(map);
+  document.getElementById('lr-aoi').style.display = 'flex';
 
-  // 1. JRC
-  var gsw  = ee.Image('JRC/GSW1_4/GlobalSurfaceWater').select('occurrence').unmask(0).clip(aoi);
+  showLoader('Loading Earth Engine datasets…');
+  setSt('Building groundwater potential model…','i');
+
+  // 1. JRC Surface Water Occurrence
+  var gsw = ee.Image('JRC/GSW1_4/GlobalSurfaceWater').select('occurrence').unmask(0).clip(aoi);
   var gswN = gsw.divide(100).clamp(0,1);
 
-  // 2. CHIRPS
-  var precip  = ee.ImageCollection('UCSB-CHG/CHIRPS/DAILY')
-                  .filterBounds(aoi).filterDate('2023-01-01','2024-01-01')
-                  .select('precipitation').sum().unmask(600).clip(aoi);
+  // 2. CHIRPS precipitation (2023)
+  var precip = ee.ImageCollection('UCSB-CHG/CHIRPS/DAILY')
+                 .filterBounds(aoi).filterDate('2023-01-01','2024-01-01')
+                 .select('precipitation').sum().unmask(600).clip(aoi);
   var precipN = precip.divide(1200).clamp(0,1);
 
-  // 3. DEM + TWI
-  var demG    = ee.Image('USGS/SRTMGL1_003').unmask(0);
-  var dem     = demG.select('elevation').clip(aoi);
-  var slope   = ee.Terrain.slope(demG).unmask(1).clip(aoi);
+  // 3. Topographic Wetness Index (TWI)
+  var demG = ee.Image('USGS/SRTMGL1_003').unmask(0);
+  var dem = demG.select('elevation').clip(aoi);
+  var slope = ee.Terrain.slope(demG).unmask(1).clip(aoi);
   var flowAcc = dem.reduceNeighborhood({reducer:ee.Reducer.sum(), kernel:ee.Kernel.circle(5)}).unmask(0);
-  var twiN    = flowAcc.divide(slope.add(1)).log().unitScale(-2,10).clamp(0,1);
+  var twi = flowAcc.divide(slope.add(1)).log();
+  var twiN = twi.unitScale(-2, 10).clamp(0,1);
 
-  // 4. Sand
-  var sand  = ee.Image('OpenLandMap/SOL/SOL_SAND-WFRACTION_USDA-3A1A1A_M/v02').select('b0').unmask(40).clip(aoi);
+  // 4. Sand fraction
+  var sand = ee.Image('OpenLandMap/SOL/SOL_SAND-WFRACTION_USDA-3A1A1A_M/v02').select('b0').unmask(40).clip(aoi);
   var sandN = sand.divide(100).clamp(0,1);
 
-  // 5. LULC
-  var lulc  = ee.Image('ESA/WorldCover/v200/2021').select('Map').unmask(30).clip(aoi);
+  // 5. LULC weights
+  var lulc = ee.Image('ESA/WorldCover/v200/2021').select('Map').unmask(30).clip(aoi);
   var lulcW = ee.Image.constant(0.5)
     .where(lulc.eq(10),0.8).where(lulc.eq(20),0.7).where(lulc.eq(30),0.6)
     .where(lulc.eq(40),0.5).where(lulc.eq(50),0.1).where(lulc.eq(60),0.2)
     .where(lulc.eq(70),0.0).where(lulc.eq(80),1.0).where(lulc.eq(90),0.9)
     .where(lulc.eq(95),0.8).where(lulc.eq(100),0.4).clip(aoi);
 
+  // 6. Drainage proxy (inverse of GSW)
   var drainN = gswN.multiply(-1).add(1);
 
   // GWPZ composite
@@ -520,137 +751,144 @@ function runGWPZ(aoi) {
     .add(drainN.multiply(0.10))
     .clamp(0,1).rename('GWPZ');
 
-  // WTD
-  var elevStats = dem.reduceRegion({reducer:ee.Reducer.minMax(),geometry:aoi,scale:30,maxPixels:1e9,bestEffort:true});
+  // Water Table Depth model
+  var elevStats = dem.reduceRegion({reducer:ee.Reducer.minMax(),geometry:aoi,scale:30,
+                                     maxPixels:1e9,bestEffort:true});
   var minE  = ee.Number(elevStats.get('elevation_min'));
   var rngE  = ee.Number(elevStats.get('elevation_max')).subtract(minE).max(1);
   var elevN = dem.subtract(minE).divide(rngE).clamp(0,1);
   var wtd   = ee.Image.constant(100).subtract(gwpz.multiply(92)).add(elevN.multiply(15)).clamp(8,100).rename('WTD');
 
-  // ── Get map tiles for GWPZ and WTD then add to Leaflet ────────
-  setLoaderMsg('Fetching map tiles…');
+  currentGwpzImg = gwpz;
+  currentWtdImg  = wtd;
 
-  gwpz.getMap({min:0, max:1, palette:['fff7bc','41b6c4','0c2c84']}, function(mapId, err) {
-    if (err) { setSt('GWPZ tile error: ' + err, 'e'); hideLoader(); return; }
+  // Store EE layers
+  eeLayers.gwpz   = gwpz;
+  eeLayers.wtd    = wtd;
+  eeLayers.gsw    = gswN.rename('surface_water');
+  eeLayers.precip = precipN.rename('precip_n');
+  eeLayers.twi    = twiN.rename('twi_n');
 
-    var tileUrl = 'https://earthengine.googleapis.com/v1/' + mapId.mapid + '/tiles/{z}/{x}/{y}';
-    gwpzLayer = L.tileLayer(tileUrl, {opacity:0.7, attribution:'GEE'});
-    gwpzLayer.addTo(map);
+  // Add all layers (main layers on top, auxiliary off by default)
+  setLoaderMsg('Generating map tiles…');
+  addEELayer('gsw', eeLayers.gsw,
+    {min:0, max:1, palette:['023858','3690c0','a6bddb']}, 0, function() {
+    addEELayer('precip', eeLayers.precip,
+      {min:0, max:1, palette:['ffffcc','a1dab4','41b6c4','225ea8','253494']}, 0, function() {
+      addEELayer('twi', eeLayers.twi,
+        {min:0, max:1, palette:['e5f5e0','a1d99b','31a354','00441b']}, 0, function() {
+        addEELayer('wtd', wtd,
+          {min:8, max:100, palette:['2c7bb6','ffffbf','d7191c']}, 0.6, function() {
+          addEELayer('gwpz', gwpz,
+            {min:0, max:1, palette:['fff7bc','41b6c4','0c2c84']}, 0.75, function() {
 
-    wtd.getMap({min:8, max:100, palette:['2c7bb6','ffffbf','d7191c']}, function(mapId2, err2) {
-      if (err2) { setSt('WTD tile error: ' + err2, 'e'); hideLoader(); return; }
+            // Show layer toggle rows
+            ['lr-gwpz','lr-wtd','lr-gsw','lr-precip','lr-twi','lr-aoi'].forEach(function(id){
+              document.getElementById(id).style.display = 'flex';
+            });
+            // Show map legend
+            document.getElementById('map-legend').style.display = 'block';
+            document.getElementById('leg-note').textContent =
+              'GWPZ composite · JRC · CHIRPS · SRTM · ESA WorldCover · OpenLandMap';
 
-      var tileUrl2 = 'https://earthengine.googleapis.com/v1/' + mapId2.mapid + '/tiles/{z}/{x}/{y}';
-      wtdLayer = L.tileLayer(tileUrl2, {opacity:0.6, attribution:'GEE'});
-      wtdLayer.addTo(map);
-
-      setLoaderMsg('Sampling candidate sites…');
-      sampleSites(gwpz, wtd, aoi);
-    });
-  });
-}
-
-// ── Sample top drilling sites ──────────────────────────────────
-function sampleSites(gwpz, wtd, aoi) {
-  ee.Dictionary({
-    centroid: aoi.centroid({maxError:1}),
-    bounds:   aoi.bounds({maxError:1})
-  }).evaluate(function(result) {
-    if (!result) { setSt('Could not evaluate AOI bounds.', 'e'); hideLoader(); return; }
-
-    var cLon = result.centroid.coordinates[0];
-    var cLat = result.centroid.coordinates[1];
-    var ring = result.bounds.coordinates[0];
-    var xmin = ring[0][0], ymin = ring[0][1];
-    var xmax = ring[2][0], ymax = ring[2][1];
-    var STEP = Math.max(Math.max(xmax-xmin, ymax-ymin)/10, 0.000005);
-
-    var pts = [];
-    for (var x = xmin; x <= xmax + STEP*0.5; x += STEP)
-      for (var y = ymin; y <= ymax + STEP*0.5; y += STEP)
-        pts.push(ee.Feature(ee.Geometry.Point([x,y])));
-    pts.push(ee.Feature(ee.Geometry.Point([cLon, cLat])));
-
-    var grid      = ee.FeatureCollection(pts).filterBounds(aoi);
-    var imgStack  = gwpz.addBands(wtd).addBands(ee.Image.pixelLonLat());
-    var scale     = Math.min(Math.max(STEP*111320*0.5, 30), 500);
-
-    var sampled = imgStack.reduceRegions({
-      collection: grid, reducer: ee.Reducer.first(), scale: scale
-    }).filter(ee.Filter.notNull(['GWPZ']));
-
-    sampled.sort('GWPZ', false).limit(3).evaluate(function(fc, err) {
-      hideLoader();
-      if (err || !fc) {
-        // Fallback: AOI mean
-        gwpz.addBands(wtd).reduceRegion({
-          reducer:ee.Reducer.mean(),geometry:aoi,scale:30,maxPixels:1e9,bestEffort:true
-        }).evaluate(function(m){
-          var g = (m && m.GWPZ != null) ? m.GWPZ : 0.4;
-          var w = (m && m.WTD  != null) ? m.WTD  : 50;
-          showSites([{lon:cLon,lat:cLat,gwpz:g,depth:w}], aoi);
+            setLoaderMsg('Sampling candidate sites…');
+            sampleSites(gwpz, wtd, aoi);
+          });
         });
-        return;
-      }
-
-      var sites = (fc.features || []).map(function(f){
-        return {
-          lon:   f.properties.longitude,
-          lat:   f.properties.latitude,
-          gwpz:  f.properties.GWPZ,
-          depth: f.properties.WTD
-        };
       });
-
-      if (sites.length === 0) sites = [{lon:cLon,lat:cLat,gwpz:0.4,depth:50}];
-      showSites(sites, aoi);
     });
   });
 }
 
-// ── Display sites on map + sidebar ────────────────────────────
+// ── Site sampling (random points, decimation) ───────────────────
+function sampleSites(gwpzImg, wtdImg, aoi) {
+  var pts = ee.FeatureCollection.randomPoints(aoi, 500, 42, 30);
+  var sampled = gwpzImg.addBands(wtdImg).addBands(ee.Image.pixelLonLat())
+    .reduceRegions({collection: pts, reducer: ee.Reducer.first(), scale: 30})
+    .filter(ee.Filter.notNull(['GWPZ']))
+    .filter(ee.Filter.gt('GWPZ', 0.15))
+    .sort('GWPZ', false);
+
+  sampled.limit(15).evaluate(function(fc, err) {
+    hideLoader();
+    if (err || !fc || !fc.features || fc.features.length === 0) {
+      setSt('No significant targets found. Try a different AOI.','w');
+      return;
+    }
+
+    var sites = fc.features.map(function(f) {
+      return {
+        lon:   f.properties.longitude,
+        lat:   f.properties.latitude,
+        gwpz:  f.properties.GWPZ,
+        depth: f.properties.WTD
+      };
+    });
+
+    // Spatial decimation (500 m)
+    var spaced = [sites[0]];
+    for (var i = 1; i < sites.length; i++) {
+      var far = true;
+      for (var j = 0; j < spaced.length; j++) {
+        var dx = (sites[i].lon - spaced[j].lon)*111000;
+        var dy = (sites[i].lat - spaced[j].lat)*111000;
+        if (Math.sqrt(dx*dx+dy*dy) < 500) { far = false; break; }
+      }
+      if (far) spaced.push(sites[i]);
+    }
+
+    currentPointsFC = ee.FeatureCollection(
+      spaced.map(function(s) {
+        return ee.Feature(ee.Geometry.Point([s.lon, s.lat]), {GWPZ: s.gwpz, WTD: s.depth});
+      })
+    );
+
+    showSites(spaced, aoi);
+    document.getElementById('export-tiff').disabled = false;
+    document.getElementById('export-shp').disabled  = false;
+    setSt('Done — ' + spaced.length + ' site(s) found.','');
+  });
+}
+
+// ── Display sites on map + cards ────────────────────────────────
 function showSites(sites, aoi) {
-  // Fit map to AOI
-  aoi.bounds({maxError:1}).evaluate(function(b){
+  aoi.bounds({maxError:1}).evaluate(function(b) {
     if (b) {
       var r = b.coordinates[0];
-      map.fitBounds([[r[0][1],r[0][0]],[r[2][1],r[2][0]]], {padding:[30,30]});
+      map.fitBounds([[r[0][1],r[0][0]],[r[2][1],r[2][0]]], {padding:[40,40]});
     }
   });
 
-  // Red circle markers
-  sites.forEach(function(s, i){
+  sites.forEach(function(s, i) {
     var m = L.circleMarker([s.lat, s.lon], {
-      radius:8, fillColor:'#ff0000', color:'#fff',
-      weight:2, opacity:1, fillOpacity:0.95
+      radius: 7 + s.gwpz * 5,
+      fillColor: '#ff0000', color: '#fff',
+      weight: 2, opacity: 1, fillOpacity: 0.95
     }).addTo(map);
     m.bindPopup(
-      '<b>Site '+(i+1)+'</b><br>' +
-      'Lon: '+Number(s.lon).toFixed(5)+'<br>' +
-      'Lat: '+Number(s.lat).toFixed(5)+'<br>' +
-      'GWPZ: '+Number(s.gwpz).toFixed(3)+' / 1.0<br>' +
-      'Depth: '+Number(s.depth).toFixed(1)+' m'
+      '<b>Site '+(i+1)+'</b><br>'+
+      'GWPZ: <b>'+s.gwpz.toFixed(3)+'</b><br>'+
+      'Depth: '+s.depth.toFixed(1)+' m<br>'+
+      'Lon: '+s.lon.toFixed(6)+'<br>Lat: '+s.lat.toFixed(6)
     );
     siteMarkers.push(m);
   });
 
   renderResults(sites);
-  setSt('Done — ' + sites.length + ' sites found.', '');
 }
 
-// ── Sidebar result cards ───────────────────────────────────────
-function qual(g){
-  return g>=0.65 ? {l:'High',    c:'qh'}
-       : g>=0.40 ? {l:'Moderate',c:'qm'}
-       :           {l:'Low',     c:'ql'};
+function qual(s) {
+  if (s >= 0.65) return {l:'High',     c:'qh'};
+  if (s >= 0.40) return {l:'Moderate', c:'qm'};
+  return                {l:'Low',      c:'ql'};
 }
-function renderResults(sites){
-  var rw = document.getElementById('rw');
+
+function renderResults(sites) {
   var rb = document.getElementById('rb');
   rb.innerHTML = '';
-  sites.forEach(function(s,i){
+  sites.forEach(function(s, i) {
     var q  = qual(s.gwpz);
-    var pc = Math.round(s.gwpz*100);
+    var pc = Math.round(s.gwpz * 100);
     rb.insertAdjacentHTML('beforeend',
       '<div class="sc">'+
         '<div class="sch">'+
@@ -660,33 +898,68 @@ function renderResults(sites){
         '<div class="scb">'+
           '<div class="coo">📍 '+Number(s.lon).toFixed(6)+',  '+Number(s.lat).toFixed(6)+'</div>'+
           '<div class="mr">'+
-            '<div class="mb"><div class="ml">GWPZ</div>'+
-              '<div class="mv">'+Number(s.gwpz).toFixed(3)+'<span class="mu"> /1.0</span></div>'+
-              '<div class="bw"><div class="bf" style="width:'+pc+'%"></div></div></div>'+
-            '<div class="mb"><div class="ml">Est. Depth</div>'+
-              '<div class="mv">'+Number(s.depth).toFixed(1)+'<span class="mu"> m</span></div></div>'+
+            '<div class="mb">'+
+              '<div class="ml">GWPZ Score</div>'+
+              '<div class="mv">'+s.gwpz.toFixed(3)+'<span class="mu"> /1.0</span></div>'+
+              '<div class="bw"><div class="bf" style="width:'+pc+'%"></div></div>'+
+            '</div>'+
+            '<div class="mb">'+
+              '<div class="ml">Est. Depth</div>'+
+              '<div class="mv">'+s.depth.toFixed(1)+'<span class="mu"> m</span></div>'+
+            '</div>'+
           '</div>'+
         '</div>'+
       '</div>'
     );
   });
-  rw.style.display='block';
+  document.getElementById('rw').style.display = 'block';
 }
 
-// ── Helpers ────────────────────────────────────────────────────
-function setSt(msg, type){
+// ── Export ─────────────────────────────────────────────────────
+function exportRaster() {
+  if (!currentGwpzImg || !currentAoi) { alert('Run analysis first.'); return; }
+  showLoader('Preparing GeoTIFF download…');
+  currentGwpzImg.getDownloadURL({
+    name:   'groundwater_potential',
+    region: currentAoi,
+    scale:  10,
+    format: 'GEO_TIFF'
+  }, function(url, err) {
+    hideLoader();
+    if (err) alert('Export error: ' + err);
+    else window.open(url, '_blank');
+  });
+}
+
+function exportShp() {
+  if (!currentPointsFC) { alert('No target points to export — run analysis first.'); return; }
+  showLoader('Preparing Shapefile download…');
+  currentPointsFC.getDownloadURL({
+    name:   'drilling_sites',
+    format: 'SHP'
+  }, function(url, err) {
+    hideLoader();
+    if (err) alert('Shapefile error: ' + err);
+    else window.open(url, '_blank');
+  });
+}
+
+// ── Utilities ──────────────────────────────────────────────────
+function setSt(msg, type) {
   document.getElementById('st').textContent = msg;
   var d = document.getElementById('sd');
-  d.className = 'dot' + (type==='w'?'  w':type==='e'?' e':type==='i'?' i':'');
+  d.className = 'dot' + (type==='w'?' w':type==='e'?' e':type==='i'?' i':'');
 }
-function showLoader(msg){ document.getElementById('lm').textContent=msg||'Loading…'; document.getElementById('ld').classList.add('on'); }
-function hideLoader(){ document.getElementById('ld').classList.remove('on'); }
-function setLoaderMsg(m){ document.getElementById('lm').textContent=m; }
+function showLoader(msg) {
+  document.getElementById('lm').textContent = msg||'Loading…';
+  document.getElementById('ld').classList.add('on');
+}
+function hideLoader() { document.getElementById('ld').classList.remove('on'); }
+function setLoaderMsg(m) { document.getElementById('lm').textContent = m; }
 
-// ── Enter key on coord input ────────────────────────────────────
-document.getElementById('ci').addEventListener('keydown',function(e){if(e.key==='Enter')doZoom();});
+document.getElementById('ci').addEventListener('keydown',
+  function(e){ if(e.key==='Enter') doZoom(); });
 
-// ── Boot ────────────────────────────────────────────────────────
 initMap();
 </script>
 </body>
